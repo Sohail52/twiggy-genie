@@ -14,22 +14,27 @@ export function withFallback(
   fallback: LanguageModelV4,
   onUse: (modelId: string) => void,
 ): LanguageModelV4 {
+  // Once it has failed, do not wait for it again on the next step of this turn.
+  let primaryDown = false;
   return wrapLanguageModel({
     model: primary,
     middleware: {
       specificationVersion: "v4",
       wrapStream: async ({ doStream, params }) => {
-        try {
-          const result = await doStream();
-          onUse(primary.modelId);
-          return result;
-        } catch (error) {
-          if (params.abortSignal?.aborted) throw error;
-          console.warn(`${primary.modelId} failed, trying ${fallback.modelId}:`, String(error));
-          const result = await fallback.doStream(params);
-          onUse(fallback.modelId);
-          return result;
+        if (!primaryDown) {
+          try {
+            const result = await doStream();
+            onUse(primary.modelId);
+            return result;
+          } catch (error) {
+            if (params.abortSignal?.aborted) throw error;
+            console.warn(`${primary.modelId} failed, trying ${fallback.modelId}:`, String(error));
+            primaryDown = true;
+          }
         }
+        const result = await fallback.doStream(params);
+        onUse(fallback.modelId);
+        return result;
       },
     },
   });

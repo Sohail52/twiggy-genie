@@ -1,4 +1,4 @@
-import { createMCPClient } from "@ai-sdk/mcp";
+import { createMCPClient, type MCPClient } from "@ai-sdk/mcp";
 import { dynamicTool, type ToolSet } from "ai";
 
 export interface ToolError {
@@ -39,6 +39,12 @@ export interface TwiggyTools {
   forModel: ToolSet;
 }
 
+/**
+ * The tool list is the same for every user and only changes with a new
+ * deployment, so it is fetched once per process and not for every message.
+ */
+let knownTools: Awaited<ReturnType<MCPClient["listTools"]>> | undefined;
+
 /** Connects to our MCP server exactly as an outside assistant would. */
 export async function withTwiggyTools<T>(
   options: { url: string; token: string; fetch?: typeof fetch },
@@ -55,7 +61,8 @@ export async function withTwiggyTools<T>(
     },
   });
   try {
-    const tools = await client.tools();
+    knownTools ??= await client.listTools();
+    const tools = client.toolsFromDefinitions(knownTools);
     // Models may ask for several tools at once. Running them one by one, in the
     // order asked, means "add, then preview" can never preview the old cart.
     let last: Promise<unknown> = Promise.resolve();

@@ -174,6 +174,7 @@ export const previewResult = z.object({
 export const orderResult = z.object({
   order_id: z.string(),
   status: z.enum(ORDER_STATUSES),
+  status_text: z.string().describe("What the status means. Tell the user this, and no more"),
   restaurant: z.string(),
   items: z.array(
     z.object({

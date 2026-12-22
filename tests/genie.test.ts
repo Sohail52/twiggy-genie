@@ -353,15 +353,16 @@ describe("the agent loop", () => {
     expect((await viewCart(user)).items).toHaveLength(1);
   });
 
-  it("switches to the second model when the first refuses the call", async () => {
+  it("switches to the second model when the first refuses, and stays there for the turn", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const used: string[] = [];
-    const model = withFallback(scripted().model, scripted("Hi from the spare.").model, (id) =>
-      used.push(id),
-    );
+    const broken = scripted();
+    const spare = scripted([{ tool: "view_cart" }], "Hi from the spare.");
+    const model = withFallback(broken.model, spare.model, (id) => used.push(id));
     const reply = await chat(await makeUser()).send("hello", model as MockLanguageModelV4);
     expect(textOf(reply)).toContain("Hi from the spare.");
-    expect(used).toHaveLength(1);
+    expect(used).toHaveLength(2);
+    expect(broken.prompts).toHaveLength(1);
   });
 
   it("leaves no token behind and never lists its own", async () => {

@@ -13,7 +13,7 @@ const globals = globalThis as unknown as { twiggyDb?: Db };
 function connect(): Db {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
-  const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 });
+  const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 60_000 });
   // Without a listener, a dropped idle connection would crash the process.
   pool.on("error", (error) => console.error("Idle database client:", error.message));
   return drizzle(pool, { schema });

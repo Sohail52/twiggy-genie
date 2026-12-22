@@ -15,8 +15,10 @@ const chatInput = z.object({
 export const POST = userOrTokenRoute(async (userId, request) => {
   const { conversationId, message } = await readJson(request, chatInput);
   // Every message costs model quota, so one user cannot use it all up.
-  await rateLimit(`chat-minute:${userId}`, 20, 60);
-  await rateLimit(`chat-day:${userId}`, 300, 24 * 60 * 60);
+  await Promise.all([
+    rateLimit(`chat-minute:${userId}`, 20, 60),
+    rateLimit(`chat-day:${userId}`, 300, 24 * 60 * 60),
+  ]);
   const stream = await runTurn({
     userId,
     conversationId,

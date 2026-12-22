@@ -10,7 +10,7 @@ import {
   type OrderView,
 } from "@/commerce/orders";
 import { getMenu, searchRestaurants, type Menu, type SearchResult } from "@/commerce/search";
-import type { Address } from "@/commerce/types";
+import type { Address, OrderStatus } from "@/commerce/types";
 import * as schemas from "./schemas";
 
 export const INSTRUCTIONS = `Twiggy delivers food in six Indian cities. Prices are in rupees.
@@ -96,10 +96,26 @@ function cartOut(cart: CartView): z.input<typeof schemas.cartResult> {
   };
 }
 
+const STATUS_TEXT: Record<OrderStatus, string> = {
+  PLACED: "Sent to the restaurant, which has not accepted it yet.",
+  ACCEPTED: "The restaurant has accepted it. Cooking has not started yet.",
+  PREPARING: "The kitchen is cooking it. It has not left the restaurant yet.",
+  OUT_FOR_DELIVERY: "It has left the restaurant and is on its way.",
+  DELIVERED: "It has been delivered.",
+  CANCELLED: "It was cancelled.",
+};
+
+/** Minutes left on the real clock, so nobody repeats the first estimate at the end. */
+function minutesLeft({ expectedDeliveryAt }: OrderView): string {
+  const left = Math.ceil(((expectedDeliveryAt?.getTime() ?? 0) - Date.now()) / 60_000);
+  return left > 0 ? ` About ${left} minute${left === 1 ? "" : "s"} left.` : "";
+}
+
 function orderOut(order: OrderView): z.input<typeof schemas.orderResult> {
   return {
     order_id: order.id,
     status: order.status,
+    status_text: STATUS_TEXT[order.status] + minutesLeft(order),
     restaurant: order.restaurant.name,
     items: order.items.map((item) => ({
       dish_id: item.dishId,

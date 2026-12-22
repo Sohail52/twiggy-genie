@@ -203,15 +203,16 @@ export async function runTurn({
     }
   };
 
+  const confirmed = waiting !== null && isPlainYes(text) ? waiting : null;
+  const instructions = confirmed ? null : instructionsFor(userId, waiting !== null);
+  // Read while the tools connect. A failure is reported where it is awaited.
+  instructions?.catch(() => {});
+
   async function askModel(writer: Writer, tools: TwiggyTools): Promise<void> {
-    const [instructions, messages] = await Promise.all([
-      instructionsFor(userId, waiting !== null),
-      modelHistory(history),
-    ]);
     const result = streamText({
       model: model ?? genieModel((modelId) => (stats.model = modelId)),
-      instructions,
-      messages,
+      instructions: (await instructions)!,
+      messages: await modelHistory(history),
       tools: tools.forModel,
       stopWhen: [isStepCount(MAX_STEPS), () => previewed],
       maxRetries: 1,
@@ -257,7 +258,7 @@ export async function runTurn({
       try {
         await withTurnToken(userId, (token) =>
           withTwiggyTools({ url: mcpUrl, token, fetch }, onOutput, async (tools) => {
-            if (waiting && isPlainYes(text)) next = await placeConfirmed(writer, tools, waiting);
+            if (confirmed) next = await placeConfirmed(writer, tools, confirmed);
             else await askModel(writer, tools);
             if (!next) return;
             // Saved before the user sees the question, so a fast yes finds it.
