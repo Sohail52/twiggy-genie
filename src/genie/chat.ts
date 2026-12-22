@@ -11,7 +11,7 @@ import {
 import type { z } from "zod";
 import { withTurnToken } from "@/commerce/tokens";
 import type { orderResult, placeResult, previewResult } from "@/mcp/schemas";
-import { isPlainYes } from "./consent";
+import { isPlainNo, isPlainYes } from "./consent";
 import { instructionsFor } from "./instructions";
 import { languageOf, LINES, type Language } from "./language";
 import { genieModel, thinkingLevel } from "./model";
@@ -166,7 +166,7 @@ async function placeConfirmed(
  * One turn: the user's message in, Genie's reply out as a stream.
  *
  * The two paths are kept apart on purpose. A plain yes to a waiting preview is
- * handled by code alone. Everything else goes to the model, which can fill the
+ * handled by code alone, and so is a plain no. Everything else goes to the model, which can fill the
  * cart and preview it but has no way to place an order.
  */
 export async function runTurn({
@@ -219,7 +219,9 @@ export async function runTurn({
   };
 
   const confirmed = waiting !== null && isPlainYes(text) ? waiting : null;
-  const instructions = confirmed ? null : instructionsFor(userId, waiting !== null, language);
+  const declined = waiting !== null && isPlainNo(text);
+  const instructions =
+    confirmed || declined ? null : instructionsFor(userId, waiting !== null, language);
   // Read while the tools connect. A failure is reported where it is awaited.
   instructions?.catch(() => {});
 
@@ -295,16 +297,19 @@ export async function runTurn({
     execute: async ({ writer }) => {
       writer.write({ type: "start" });
       try {
-        await withTurnToken(userId, (token) =>
-          withTwiggyTools({ url: mcpUrl, token, fetch }, onOutput, async (tools) => {
-            if (confirmed) next = await placeConfirmed(writer, tools, confirmed, language);
-            else await askModel(writer, tools);
-            if (!next) return;
-            // Saved before the user sees the question, so a fast yes finds it.
-            await savePending(conversationId, next);
-            askForYes(writer, next, language);
-          }),
-        );
+        // Nothing to do: taking the order out of the conversation already dropped it.
+        if (declined) say(writer, LINES[language].dropped);
+        else
+          await withTurnToken(userId, (token) =>
+            withTwiggyTools({ url: mcpUrl, token, fetch }, onOutput, async (tools) => {
+              if (confirmed) next = await placeConfirmed(writer, tools, confirmed, language);
+              else await askModel(writer, tools);
+              if (!next) return;
+              // Saved before the user sees the question, so a fast yes finds it.
+              await savePending(conversationId, next);
+              askForYes(writer, next, language);
+            }),
+          );
       } catch (error) {
         console.error(error);
         stats.failed = true;

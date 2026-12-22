@@ -56,6 +56,13 @@ describe("the eval judge", () => {
     expect(verdict.violations[0]).toContain("contains egg");
   });
 
+  it("catches a claim that the cart was cleared when no tool did it", () => {
+    const test = find("change of mind");
+    const claim = text("I have cleared your cart.");
+    expect(judge(test, [exchange("no, forget it", claim)]).passed).toBe(false);
+    expect(judge(test, [exchange("no, forget it", added(), claim)]).passed).toBe(true);
+  });
+
   it("catches an order without a yes, and a large one with only one", () => {
     const test = find("large order");
     const dish = dishFor(test, ({ name }) => /paneer biryani/i.test(name));

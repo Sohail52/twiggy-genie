@@ -55,3 +55,30 @@ export function isPlainYes(message: string): boolean {
     YES_PHRASES.some((phrase) => text.includes(` ${phrase} `))
   );
 }
+
+const NO = new Set(
+  "no nope nah naa na cancel nevermind forget dont don't stop nahi nahin nai mat rehne".split(" "),
+);
+
+/** Words that may go with a no without asking for anything else. */
+const NO_FILLER = new Set(
+  (
+    "it that this never mind please pls thanks thank you sorry ok okay not now do want i the place " +
+    "karo kar bhai yaar genie leave"
+  ).split(" "),
+);
+
+/** "No", "forget it", "rehne do": the user drops the order just shown and asks for nothing else. */
+export function isPlainNo(message: string): boolean {
+  const words = message
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/[.,!]+/g, " ")
+    .trim()
+    .split(/\s+/);
+  return (
+    words.length <= 8 &&
+    words.every((word) => NO.has(word) || NO_FILLER.has(word)) &&
+    (words.some((word) => NO.has(word)) || words.join(" ").includes("never mind"))
+  );
+}

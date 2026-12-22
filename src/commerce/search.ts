@@ -169,8 +169,15 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     const safe = (await matching(limits)).filter(
       ({ restaurant, blocks }) => restaurant.isOpen && blocks.length === 0,
     );
+    // Sweets are often rated best, but they are no substitute for a meal.
+    const isSweet = ({ restaurant }: Match) =>
+      Number(input.cuisine !== "Desserts" && restaurant.cuisine === "Desserts");
+    const closest = (a: Match, b: Match) =>
+      wordsInName(words, b.view) - wordsInName(words, a.view) ||
+      isSweet(a) - isSweet(b) ||
+      compare(a.view, b.view);
     const names = new Set<string>();
-    for (const { restaurant, view } of safe.sort((a, b) => compare(a.view, b.view))) {
+    for (const { restaurant, view } of safe.sort(closest)) {
       // "Idli Sambar (Large)" and "Idli Sambar" are one idea, not two.
       const name = view.name.replace(/ \(.*\)$/, "");
       if (names.has(name)) continue;

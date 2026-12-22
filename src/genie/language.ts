@@ -1,4 +1,4 @@
-import { isPlainYes } from "./consent";
+import { isPlainNo, isPlainYes } from "./consent";
 
 export type Language = "English" | "Hinglish";
 
@@ -23,12 +23,12 @@ const ENGLISH = new Set(
 
 /**
  * The language to answer in, decided by code because the model sometimes slips
- * into Hindi with people who write English. A plain yes or a bare dish name
+ * into Hindi with people who write English. A plain yes or no or a bare dish name
  * says nothing, so the message before it counts.
  */
 export function languageOf(userMessages: string[]): Language {
   for (const message of userMessages.toReversed()) {
-    if (isPlainYes(message)) continue;
+    if (isPlainYes(message) || isPlainNo(message)) continue;
     if (/\p{Script=Devanagari}/u.test(message)) return "Hinglish";
     const words = message.toLowerCase().match(/[a-z]+/g) ?? [];
     const hinglish = words.filter((word) => HINGLISH.has(word)).length;
@@ -43,6 +43,7 @@ interface Lines {
   ask(order: string, total: number): string;
   askAgain(total: number, reasons: string[]): string;
   placed(restaurant: string, total: number, minutes: number): string;
+  dropped: string;
   cartChanged: string;
   expired: string;
   busy: string;
@@ -56,6 +57,8 @@ export const LINES: Record<Language, Lines> = {
       `${reasons.join(" ")} Are you sure? Say yes once more to place it.`,
     placed: (restaurant, total, minutes) =>
       `Order placed! ${restaurant} is on it. ₹${total}, about ${minutes} minutes. You can follow it right here.`,
+    dropped:
+      "Okay, nothing was ordered. It is still in your cart, in case you change your mind. Would you like something else?",
     cartChanged:
       "Something in the order changed after I showed it to you, so please check it again.",
     expired: "That took a while, so I checked the order again.",
@@ -67,6 +70,8 @@ export const LINES: Record<Language, Lines> = {
       `Total ₹${total} hai, jo limit se zyada hai. Pakka order karna hai? Ek baar aur haan boliye.`,
     placed: (restaurant, total, minutes) =>
       `Order ho gaya! ${restaurant} ko mil gaya hai. ₹${total}, lagbhag ${minutes} minute. Aap yahin track kar sakte hain.`,
+    dropped:
+      "Theek hai, kuch order nahi hua. Cart mein abhi bhi hai, agar mann badle. Kuch aur dekhein?",
     cartChanged: "Dikhane ke baad order mein kuch badal gaya, toh ek baar phir dekh lijiye.",
     expired: "Thoda time ho gaya tha, isliye maine order phir se check kiya.",
     busy: "Sorry, abhi mera AI model busy hai. Aapka cart safe hai. Ek minute mein phir se try kijiye.",

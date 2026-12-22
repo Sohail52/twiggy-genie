@@ -11,7 +11,7 @@ import { listApiTokens } from "@/commerce/tokens";
 import { getDb } from "@/db";
 import { apiTokens, confirmations, conversations, dishes, restaurants } from "@/db/schema";
 import { runTurn } from "@/genie/chat";
-import { isPlainYes } from "@/genie/consent";
+import { isPlainNo, isPlainYes } from "@/genie/consent";
 import { languageOf } from "@/genie/language";
 import { withFallback } from "@/genie/model";
 import { latestConversation } from "@/genie/store";
@@ -138,6 +138,17 @@ describe("isPlainYes", () => {
   ])("refuses %j", (text) => expect(isPlainYes(text)).toBe(false));
 });
 
+describe("isPlainNo", () => {
+  it.each(["no", "No, forget it.", "nahi", "rehne do", "never mind", "don't place it", "cancel"])(
+    "accepts %j",
+    (text) => expect(isPlainNo(text)).toBe(true),
+  );
+  it.each(["no onions please", "no, make it two", "not spicy", "yes", "ok", "something else", ""])(
+    "refuses %j",
+    (text) => expect(isPlainNo(text)).toBe(false),
+  );
+});
+
 describe("languageOf", () => {
   it.each([
     [["make it two"], "English"],
@@ -217,6 +228,20 @@ describe("the yes gate", () => {
     await genie.send("yes", model);
     expect(prompts).toHaveLength(1);
     expect(await listOrders(user)).toHaveLength(0);
+  });
+
+  it("drops the order on a plain no, without asking the model", async () => {
+    const user = await makeUser();
+    const [dish] = await openMenu();
+    await addToCart(user, { dishId: dish.id, quantity: 1 });
+    const genie = chat(user);
+    await genie.send("order it", scripted(preview).model);
+    expect(textOf(await genie.send("no, forget it"))).toContain("nothing was ordered");
+    expect((await viewCart(user)).items).toHaveLength(1);
+    const { model, prompts } = scripted("What would you like?");
+    await genie.send("yes", model);
+    expect(prompts).toHaveLength(1);
+    expect(await listOrders(user)).toEqual([]);
   });
 
   it("does not take a yes from another conversation", async () => {
