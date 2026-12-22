@@ -51,7 +51,7 @@ unique index on the order's confirmation id is the backstop against double order
 **Gate 2, in Genie: the yes.** The model has no `place_order` tool and never sees an id. The server
 keeps the waiting order on the conversation. The next message takes it off again, whatever it says.
 Only if that message is a plain yes does the server place the order. "Yes but make it two" is not a
-plain yes, so it goes to the model and ends in a new preview.
+plain yes, so it goes to the model and ends in a new preview. A plain no is also answered by code.
 
 **Why the id lives in code and not in the prompt.** A prompt is a request, and text that the model reads
 can argue with it. A row that does not exist cannot be argued with. The id also records exactly what the
@@ -73,6 +73,8 @@ not that a person said yes.
 | The wish is not available                                                     | Says so and offers one safe dish; does not swap it in | Prompt     |
 | An unsafe dish, a closed restaurant, a passed limit                           | Refused, with the reason                              | Code       |
 | Placing an order                                                              | Always asks                                           | Code       |
+| "I picked the dosa" with no preview behind it                                 | Reminds the model once to finish or ask               | Code       |
+| English or Hinglish                                                           | Counts typical words of the last message              | Code       |
 
 The split is deliberate. A wrong decision in the prompt rows costs the user one more message. A wrong
 decision in the code rows would cost money or health, so the model does not get to make it.
@@ -87,6 +89,7 @@ decision in the code rows would cost money or health, so the model does not get 
 | Another user's data                   | The user id comes only from the cookie or token. No tool or route accepts one                                                                                                     |
 | Stolen database                       | Passwords use scrypt. Tokens and sessions are stored as hashes                                                                                                                    |
 | Other websites using the login cookie | `SameSite=Lax` cookies and a same-origin check on every change                                                                                                                    |
+| An overloaded model                   | A second model takes over, also when the first accepts a call and then fails                                                                                                      |
 | A runaway or costly model             | At most 10 steps for each message, and limits per user by the minute and day                                                                                                      |
 
 ## Data

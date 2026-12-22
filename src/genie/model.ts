@@ -1,9 +1,44 @@
 import { google } from "@ai-sdk/google";
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelV4, LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { wrapLanguageModel } from "ai";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const DEFAULT_FALLBACK = "gemini-3.1-flash-lite";
+
+const ANSWERS = ["text-delta", "tool-input-start", "tool-call", "finish"];
+
+/**
+ * An overloaded Gemini often accepts a call and only then sends an error. This
+ * holds the stream back until the first real part, and throws if that is an
+ * error. After that part the user may have seen something, so it is too late
+ * for another model to start over.
+ */
+async function startedStream(
+  stream: ReadableStream<LanguageModelV4StreamPart>,
+): Promise<ReadableStream<LanguageModelV4StreamPart>> {
+  const reader = stream.getReader();
+  const held: LanguageModelV4StreamPart[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value.type === "error") {
+      reader.cancel().catch(() => {});
+      throw value.error;
+    }
+    held.push(value);
+    if (ANSWERS.includes(value.type)) break;
+  }
+  return new ReadableStream({
+    async pull(controller) {
+      const next = held.shift();
+      if (next) return controller.enqueue(next);
+      const { done, value } = await reader.read();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+}
 
 /**
  * A model that hands a call to a second one when the first is overloaded or
@@ -24,8 +59,9 @@ export function withFallback(
         if (!primaryDown) {
           try {
             const result = await doStream();
+            const stream = await startedStream(result.stream);
             onUse(primary.modelId);
-            return result;
+            return { ...result, stream };
           } catch (error) {
             if (params.abortSignal?.aborted) throw error;
             console.warn(`${primary.modelId} failed, trying ${fallback.modelId}:`, String(error));

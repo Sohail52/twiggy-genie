@@ -459,6 +459,23 @@ describe("the agent loop", () => {
     expect(broken.prompts).toHaveLength(1);
   });
 
+  it("switches as well when the first model accepts the call and then fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const overloaded = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream<LanguageModelV4StreamPart>({
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            { type: "error", error: new Error("high demand") },
+          ],
+        }),
+      }),
+    });
+    const model = withFallback(overloaded, scripted("Hi from the spare.").model, () => {});
+    const reply = await chat(await makeUser()).send("hello", model as MockLanguageModelV4);
+    expect(textOf(reply)).toContain("Hi from the spare.");
+  });
+
   it("leaves no token behind and never lists its own", async () => {
     const user = await makeUser();
     let during = 0;

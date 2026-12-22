@@ -20,6 +20,8 @@ export interface Result extends Verdict {
   own: boolean;
   /** Genie, its model or the network could not be reached twice in a row, so this says nothing about Genie. */
   unavailable: boolean;
+  /** The first try was cut off by the model or the network, so this is the second. */
+  restarted: boolean;
   replies: TurnStats[];
 }
 
@@ -79,7 +81,8 @@ async function converse(test: Case): Promise<Conversation> {
 
 async function runCase(test: Case, own: boolean) {
   let { exchanges, broken } = await converse(test);
-  if (broken !== null) {
+  const restarted = broken !== null;
+  if (restarted) {
     await sleep(60_000);
     ({ exchanges, broken } = await converse(test));
   }
@@ -92,6 +95,7 @@ async function runCase(test: Case, own: boolean) {
     text: test.text,
     own,
     unavailable: broken !== null,
+    restarted,
     ...verdict,
     replies: exchanges.flatMap(({ reply }) => reply.metadata ?? []),
   };
