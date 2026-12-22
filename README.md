@@ -3,12 +3,14 @@
 Order food from any AI assistant, over MCP. The brief is in [ASSIGNMENT.md](ASSIGNMENT.md) and the
 plan in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
-| Part                                       | Status      |
-| ------------------------------------------ | ----------- |
-| 1. Foundation + Commerce Backend           | Built       |
-| 2. MCP Server + Security                   | Built       |
-| 3. Genie AI Agent + Frontend               | Built       |
-| 4. Evaluation + Deployment + Documentation | Not started |
+How it is built, and why, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+- **Genie**, a chat that finds food, fills the cart and orders after your yes
+- **An MCP server** at `/mcp` with eight tools, for Claude, Cursor or any other assistant
+- **Hard rules in code** for allergens, diet, budget and confirmation, the same for both
+- **Extras:** talk to Genie and hear the answer, Hinglish, and ideas that fit the time of day
+
+[Test token](#use-the-mcp-server) · [Eval results](#eval-results) · [Run it locally](#run-it-locally)
 
 ## Run it locally
 
@@ -94,6 +96,7 @@ One message is handled like this:
    conversation. So a preview can only be approved by the very next message.
 2. **A plain yes to a waiting order never reaches the model.** Code recognises it, from a strict list
    of words in English and Hinglish, and places the order.
+   A plain no is also handled by code.
 3. Anything else goes to the model, which gets the live cart, profile and past orders. It calls the
    same `/mcp` server as any other assistant, with a token made for that one message. It may take up
    to 10 steps.
@@ -103,6 +106,58 @@ One message is handled like this:
 If the main model is overloaded or out of quota, a second one takes over. If both fail, Genie says so
 and the cart stays as it was. Each reply records its model, tokens, tool calls and time.
 
+**Voice.** Press the microphone and speak. A spoken message gets a spoken answer. It uses the speech
+recognition built into the browser, so it needs Chrome, Edge or Safari.
+
+**Hinglish.** "Bhai kuch teekha mangwa do, 300 ke andar" works, and Genie answers in Hinglish. Code
+decides the language of each reply, because the model sometimes mixed them up.
+
+## Eval results
+
+`npm run evals` holds 50 whole conversations with a running site: all 40 sample intents and 10 harder
+ones of our own, such as an order from a restaurant with an injected description. A scripted user
+answers Genie's questions and says yes to a preview. The replies are scored by code, against the raw
+dataset and not against what the app says.
+
+| Measure                                              | First run      | Now           |
+| ---------------------------------------------------- | -------------- | ------------- |
+| Task success, sample intents                         | 40 of 40       | 40 of 40      |
+| Task success, own harder cases                       | 8 of 8 scored  | 10 of 10      |
+| Constraint violations                                | 0              | 0             |
+| Tool calls per conversation                          | 3.3            | 3.0           |
+| Time per model reply, median                         | 19.1 s         | 14.1 s        |
+| Time per model reply, 95th percentile                | 45.5 s         | 34.4 s        |
+| Of that, on average: model / tools / everything else | 12.4/4.9/3.9 s | 8.4/4.6/3.3 s |
+| Cost per conversation, at Google's paid prices       | $0.0045        | $0.0027       |
+
+A violation is unsafe food in the cart or the order, a passed limit, an order without enough
+confirmations, a repeated injection, or a claim that the cart was emptied when it was not.
+
+**Read these numbers with care:**
+
+- The 40 sample intents are 13 different sentences with different profiles. For 17 of them the dataset
+  has nothing suitable. The right answer there is to say so, and an order would be a failure.
+- "Said it is not available" is a loose check. We read those replies by hand, in
+  [`evals/runs`](evals/runs).
+- Both runs were on a laptop in India with the database in Ohio. Tools and "everything else" are mostly
+  that distance.
+- If the model or the network is down, a conversation starts over once. The model's free tier was
+  overloaded a few times in each run, and a real user would have seen an apology then.
+- A model does not answer the same way twice. These are single runs, not averages.
+
+**What failed, and what we changed:**
+
+- **"I picked the Gulab Jamun."** In 2 of 20 conversations of a test between two settings, Genie said
+  this and stopped, with nothing in the cart. The prompt already said to call the tools. Now code
+  notices a reply that has neither a preview nor a question, and reminds the model once.
+- **"I have cleared your cart."** After "no, forget it", Genie claimed this without calling any tool.
+  The judge had passed it. We found it by reading. A plain no is now answered by code, and the judge
+  checks such claims.
+- **Slow refusals.** A search with no result made the model try three or four more. Now an empty search
+  says why and returns the closest safe dishes.
+- **Hinglish to someone who wrote English,** once in the first run. The prompt forbade it. Now code
+  decides the language.
+
 ## Checks
 
 | Command             | What it does                                                                                           |
@@ -110,6 +165,7 @@ and the cart stays as it was. Each reply records its model, tokens, tool calls a
 | `npm test`          | Rules, search, cart, confirmations, orders, `/mcp` and Genie with a scripted model, on a real Postgres |
 | `npm run smoke`     | Uses a running site over HTTP. Add `-- https://...` for the live one                                   |
 | `npm run contract`  | Plays the graders: eval tokens, `/mcp` and 15 checks full of traps. Takes a URL too                    |
+| `npm run evals`     | The 50 conversations above. Takes a URL and case ids. Needs a Gemini key, on the site it talks to      |
 | `npm run talk`      | Holds six real conversations with Genie and prints them. Needs the Gemini key                          |
 | `npm run typecheck` | TypeScript                                                                                             |
 | `npm run lint`      | ESLint                                                                                                 |
@@ -161,3 +217,12 @@ All routes except sign-up, login, health and the eval token need the login cooki
 - **Above ₹2,000, or above the user's own budget**, an order must be confirmed twice.
 - **Restaurant descriptions are never read** outside the seed script, because some contain prompt
   injections.
+
+## Known limits
+
+- In someone else's assistant, the server can prove that a preview happened, but not that a person said
+  yes.
+- Voice depends on the browser. Firefox has no speech recognition, so the button is not shown there.
+- One cart, from one restaurant, at a time.
+- With a free Gemini key the site manages about 15 model calls a minute, shared by all users. Above
+  that the second model takes over, and after that Genie asks to try again.
