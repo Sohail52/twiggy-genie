@@ -77,13 +77,16 @@ function say(writer: Writer, text: string): void {
   writer.write({ type: "text-end", id });
 }
 
+const orderLine = ({ items, restaurant }: PreviewCard["cart"]) =>
+  `${items.map((item) => `${item.quantity} × ${item.name}`).join(", ")} from ${restaurant?.name}`;
+
 /** Shows the order and asks for the yes. These words are ours, never the model's. */
 function askForYes(writer: Writer, { cart, reasons }: PreviewCard): void {
   say(
     writer,
     reasons
       ? `${reasons.join(" ")} Are you sure? Say yes once more to place it.`
-      : `Nothing is ordered yet. Shall I place this order for ₹${cart.total}?`,
+      : `${orderLine(cart)}, ₹${cart.total}. Nothing is ordered yet. Shall I place this order?`,
   );
   writer.write({ type: "data-preview", data: { cart, reasons } });
 }

@@ -148,6 +148,7 @@ describe("the yes gate", () => {
     );
     const asked = await genie.send(`one ${dish.name}`, model);
     expect(toolsOf(asked)).toEqual(["add_to_cart", "preview_order"]);
+    expect(textOf(asked)).toContain(`1 × ${dish.name} from`);
     expect(textOf(asked)).toContain("Nothing is ordered yet");
     expect(dataOf(asked, "data-preview")).toHaveLength(1);
     expect(await listOrders(user)).toHaveLength(0);

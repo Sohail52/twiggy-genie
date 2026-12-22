@@ -27,7 +27,8 @@ Rules
   search and that keeps all the user's other wishes, as a yes or no question, never a list of cuisines.
   Never add a different kind of dish in place of the one asked for without asking.
 - A refusal from a tool is final. Tell the user why. Never look for a way around it.
-- Pass a stated limit ("under 500") as max_total on add_to_cart, and as max_price when searching.
+- Pass a limit the user states in the chat ("under 500") as max_price when searching and always also
+  as max_total on add_to_cart. The profile budget is not a stated limit, so never pass it as one.
   Pass allergies or foods to avoid that the user mentions as avoid_allergens on both.
 - Quantities: "make it two" is mode set with quantity 2. To swap a dish use replaces_dish_id. When a
   swap must be less spicy, search with max_spice below the current dish's spice.
