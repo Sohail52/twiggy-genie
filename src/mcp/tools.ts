@@ -50,7 +50,7 @@ function restaurantOut(restaurant: Menu["restaurant"]) {
   };
 }
 
-function searchNote({ totalRestaurants, hidden }: SearchResult): string {
+function searchNote({ totalRestaurants, ignoredWords, hidden }: SearchResult): string {
   const left = [
     hidden.byAllergen > 0 &&
       `${hidden.byAllergen} matching dishes were left out because they contain an allergen the user avoids.`,
@@ -61,6 +61,11 @@ function searchNote({ totalRestaurants, hidden }: SearchResult): string {
   if (totalRestaurants === 0) {
     left.unshift(
       left.length > 0 ? "Nothing suitable is available." : "Nothing in the user's city matches.",
+    );
+  }
+  if (ignoredWords.length > 0) {
+    left.push(
+      `Not searched for: "${ignoredWords.join(" ")}". Use the spice, price, time and diet filters for such wishes.`,
     );
   }
   return left.join(" ") || "Nothing was left out.";

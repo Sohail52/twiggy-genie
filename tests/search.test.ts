@@ -75,6 +75,14 @@ describe("search filters", () => {
     for (const name of names) expect(name).toMatch(/Chicken Biryani/);
   });
 
+  it("ignores words that no name contains, and says so", async () => {
+    const user = await makeUser({ diet: "veg" });
+    const plain = await searchRestaurants(user, { minSpice: 3 });
+    const wordy = await searchRestaurants(user, { minSpice: 3, query: "spicy dinner" });
+    expect(wordy.restaurants).toEqual(plain.restaurants);
+    expect(wordy.ignoredWords).toEqual(["spicy", "dinner"]);
+  });
+
   it("treats wildcard characters as plain text", async () => {
     const user = await makeUser();
     const everything = await searchRestaurants(user, ALL);

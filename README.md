@@ -154,7 +154,8 @@ confirmations, a repeated injection, or a claim that the cart was emptied when i
   The judge had passed it. We found it by reading. A plain no is now answered by code, and the judge
   checks such claims.
 - **Slow refusals.** A search with no result made the model try three or four more. Now an empty search
-  says why and returns the closest safe dishes.
+  says why and returns the closest safe dishes. Words such as "spicy" or "dinner", which are in no
+  dish name, are ignored.
 - **Hinglish to someone who wrote English,** once in the first run. The prompt forbade it. Now code
   decides the language.
 

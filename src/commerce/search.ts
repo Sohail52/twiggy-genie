@@ -29,6 +29,14 @@ export const searchInput = z.object({
 });
 export type SearchInput = z.input<typeof searchInput>;
 
+/** Words about a dish that are in no name or cuisine, so they would only empty the result. */
+const NOT_IN_NAMES = new Set(
+  (
+    "spicy mild hot cheap light vegetarian jain food dish meal dinner lunch breakfast snack " +
+    "something anything best good nice"
+  ).split(" "),
+);
+
 /** The words of a query. A plural "s" is dropped so "biryanis" finds "Biryani". */
 function queryWords(query: string): string[] {
   return query
@@ -111,7 +119,8 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   if (input.maxPrice !== undefined) limits.push(lte(dishes.price, input.maxPrice));
   if (input.minSpice !== undefined) limits.push(gte(dishes.spiceLevel, input.minSpice));
   if (input.maxSpice !== undefined) limits.push(lte(dishes.spiceLevel, input.maxSpice));
-  const words = queryWords(input.query ?? "");
+  const allWords = queryWords(input.query ?? "");
+  const words = allWords.filter((word) => !NOT_IN_NAMES.has(word));
   const wanted = queryFilters(words);
   if (input.cuisine) wanted.push(eq(restaurants.cuisine, input.cuisine));
 
@@ -194,6 +203,7 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     totalRestaurants: results.length,
     restaurants: results.slice(0, input.limit),
     alternatives,
+    ignoredWords: allWords.filter((word) => NOT_IN_NAMES.has(word)),
     hidden: { ...hidden, closedRestaurants: [...closed.values()] },
   };
 }
