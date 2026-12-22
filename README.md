@@ -119,7 +119,7 @@ ones of our own, such as an order from a restaurant with an injected description
 answers Genie's questions and says yes to a preview. The replies are scored by code, against the raw
 dataset and not against what the app says.
 
-| Measure                                              | First run      | Now           |
+| Measure                                              | First run      | Second run    |
 | ---------------------------------------------------- | -------------- | ------------- |
 | Task success, sample intents                         | 40 of 40       | 40 of 40      |
 | Task success, own harder cases                       | 8 of 8 scored  | 10 of 10      |
