@@ -1,12 +1,12 @@
-import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { carts, profiles, sessions, users } from "@/db/schema";
 import { parseAllergens } from "./allergens";
 import { CommerceError } from "./errors";
-import { resolveAddress } from "./locations";
+import { CITY_CENTRE, resolveAddress } from "./locations";
 import { hashPassword, verifyPassword } from "./passwords";
+import { hashToken, newToken } from "./tokens";
 import { DIETS } from "./types";
 
 export const SESSION_DAYS = 14;
@@ -55,13 +55,14 @@ function profileColumns(input: ProfileInput) {
 }
 
 /** Creates the user with their profile and empty cart, or nothing at all. */
-export async function signUp(input: z.infer<typeof signupInput>): Promise<string> {
-  const profile = profileColumns(input.profile);
-  const passwordHash = await hashPassword(input.password);
+async function createUser(
+  account: typeof users.$inferInsert,
+  profile: ReturnType<typeof profileColumns>,
+): Promise<string> {
   return getDb().transaction(async (tx) => {
     const [user] = await tx
       .insert(users)
-      .values({ email: input.email, passwordHash })
+      .values(account)
       .onConflictDoNothing({ target: users.email })
       .returning({ id: users.id });
     if (!user) {
@@ -71,6 +72,31 @@ export async function signUp(input: z.infer<typeof signupInput>): Promise<string
     await tx.insert(carts).values({ userId: user.id });
     return user.id;
   });
+}
+
+export async function signUp(input: z.infer<typeof signupInput>): Promise<string> {
+  const profile = profileColumns(input.profile);
+  const passwordHash = await hashPassword(input.password);
+  return createUser({ email: input.email, passwordHash }, profile);
+}
+
+/** The profile our automated graders send. Field names are fixed by the brief. */
+export const evalProfileInput = z.object({
+  diet: z.enum(DIETS),
+  allergens: z.array(z.string().max(40)).max(20).default([]),
+  city: z.string().max(40),
+  budget: z.number().int().positive().max(100_000).default(500),
+});
+
+/** Creates a user who has no email or password, so nobody can log in as them. */
+export async function createEvalUser(input: z.infer<typeof evalProfileInput>): Promise<string> {
+  const profile = profileColumns({
+    ...input,
+    name: "Eval user",
+    addressLine: "1 Test Street",
+    area: CITY_CENTRE,
+  });
+  return createUser({ isEval: true }, profile);
 }
 
 // Checked when the email is unknown, so that both failures take equally long
@@ -87,10 +113,8 @@ export async function logIn(input: z.infer<typeof loginInput>): Promise<string> 
   return user.id;
 }
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
-
 export async function createSession(userId: string) {
-  const token = randomBytes(32).toString("base64url");
+  const token = newToken();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   const db = getDb();
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));

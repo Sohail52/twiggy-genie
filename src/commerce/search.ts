@@ -88,15 +88,14 @@ const COMPARE: Record<z.output<typeof searchInput>["sort"], (a: DishView, b: Dis
 
 /**
  * Finds restaurants in the user's city together with the matching dishes they
- * may eat. Dishes hidden by a guardrail are counted in `hidden`, so a caller
- * can explain "every match contains soy" instead of "nothing found".
+ * may eat. What was left out is reported in `hidden`, so a caller can explain
+ * "every match contains soy" or "it is closed" instead of "nothing found".
  */
 export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const input = searchInput.parse(rawInput);
   const { profile, rules } = await rulesFor(userId, input.excludeAllergens);
 
   const filters: (SQL | undefined)[] = [eq(restaurants.city, profile.city)];
-  if (!input.includeClosed) filters.push(eq(restaurants.isOpen, true));
   if (input.cuisine) filters.push(eq(restaurants.cuisine, input.cuisine));
   if (input.minRating !== undefined) filters.push(gte(restaurants.rating, input.minRating));
   if (input.vegOnly) filters.push(eq(dishes.vegType, "veg"));
@@ -113,6 +112,7 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     .orderBy(dishes.id);
 
   const hidden = { byAllergen: 0, byDiet: 0 };
+  const closed = new Map<string, string>();
   const found = new Map<
     string,
     { restaurant: (typeof rows)[number]["restaurant"]; dishes: DishView[] }
@@ -120,6 +120,10 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   for (const { restaurant, dish } of rows) {
     const view = dishView(dish, travelMinutes(restaurant, profile));
     if (input.maxEtaMinutes !== undefined && view.etaMinutes > input.maxEtaMinutes) continue;
+    if (!restaurant.isOpen && !input.includeClosed) {
+      closed.set(restaurant.id, restaurant.name);
+      continue;
+    }
     const blocks = blocksFor(dish, rules);
     if (blocks.length > 0) {
       if (blocks.some((block) => block.code === "ALLERGEN_BLOCKED")) hidden.byAllergen++;
@@ -143,9 +147,11 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
 
   return {
     city: profile.city,
+    diet: profile.diet,
+    avoidedAllergens: [...new Set(rules.allergens)].sort(),
     totalRestaurants: results.length,
     restaurants: results.slice(0, input.limit),
-    hidden,
+    hidden: { ...hidden, closedRestaurants: [...closed.values()] },
   };
 }
 export type SearchResult = Awaited<ReturnType<typeof searchRestaurants>>;

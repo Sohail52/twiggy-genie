@@ -17,6 +17,8 @@ export const addItemInput = z.object({
   mode: z.enum(["add", "set"]).default("add"),
   /** Swaps this dish out in the same step, so a failed swap changes nothing. */
   replacesDishId: z.string().max(20).optional(),
+  /** Empties the cart first, in the same step, to switch restaurant. */
+  startNewCart: z.boolean().default(false),
   /** A spending limit the user stated for this order, such as "under 300". */
   maxTotal: z.number().int().positive().optional(),
   /** Allergens the user stated for this order. They are only ever added. */
@@ -148,6 +150,9 @@ export async function readCart(tx: Tx, userId: string) {
     address,
     extraAllergens: cart.extraAllergens,
     maxTotal: cart.statedLimit,
+    budget: profile.budget,
+    diet: profile.diet,
+    profileAllergens: profile.allergens,
     problems,
     secondConfirmationReasons,
   };
@@ -195,6 +200,7 @@ export async function addToCart(userId: string, rawInput: AddItemInput): Promise
   return getDb().transaction(async (tx) => {
     const cart = await lockCart(tx, userId);
 
+    if (input.startNewCart) await tx.delete(cartItems).where(eq(cartItems.userId, userId));
     if (input.replacesDishId && !(await removeDish(tx, userId, input.replacesDishId))) {
       throw new CommerceError("NOT_FOUND", `${input.replacesDishId} is not in your cart.`);
     }

@@ -166,7 +166,7 @@ Genie reaches the tools through `/mcp` like any outside client, which meets "use
 | `track_order` | order id (default latest) | Status, history, ETA |
 | `cancel_order` | order id | Result |
 
-"Make it two" and "swap" need edits, but the contract has no update tool. So `add_to_cart` gets an optional `mode`: `add` (default) or `set`, where quantity 0 removes the item. The eight names stay exactly as required and basic calls still work.
+"Make it two" and "swap" need edits, but the contract has no update tool. So `add_to_cart` gets an optional `mode`: `add` (default) or `set`, where quantity 0 removes the item. It also takes `replaces_dish_id` for a swap in one step and `start_new_cart` to change restaurant. The eight names stay exactly as required and basic calls still work.
 
 All tools have typed input and output schemas and return stable error codes such as `ALLERGEN_BLOCKED`, `DIET_BLOCKED`, `RESTAURANT_CLOSED`, `CONFIRMATION_EXPIRED`.
 

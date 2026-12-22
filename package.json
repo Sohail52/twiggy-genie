@@ -15,10 +15,13 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "vercel-build": "npm run db:migrate && npm run db:seed && next build",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "contract": "tsx scripts/contract.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "drizzle-orm": "^0.45.4",
+    "mcp-handler": "^2.6.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
     "react": "19.3.1",
@@ -27,6 +30,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",

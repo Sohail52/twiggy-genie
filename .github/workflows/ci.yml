@@ -36,3 +36,4 @@ jobs:
           npm start &
           curl --silent --retry 30 --retry-connrefused --retry-delay 1 localhost:3000/api/health
           npm run smoke
+          npm run contract

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { viewCart } from "@/commerce/cart";
-import { searchInput, searchRestaurants } from "@/commerce/search";
+import { searchInput, searchRestaurants, type SearchResult } from "@/commerce/search";
 import { CUISINES } from "@/commerce/types";
 import { CartPanel } from "@/components/cart-panel";
 import { DishRow } from "@/components/dish-row";
 import { parseSearchParams } from "@/lib/search-params";
 import { requireUser } from "@/lib/session";
 
-function hiddenNote({ byAllergen, byDiet }: { byAllergen: number; byDiet: number }) {
+function hiddenNote({ byAllergen, byDiet }: SearchResult["hidden"]) {
   const parts = [
     byAllergen > 0 && `${byAllergen} contain something you avoid`,
     byDiet > 0 && `${byDiet} do not fit your diet`,

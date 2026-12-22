@@ -26,6 +26,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <>
                 <Link href="/">Browse</Link>
                 <Link href="/orders">Orders</Link>
+                <Link href="/connect">Connect</Link>
                 <Link href="/profile">Profile</Link>
                 <LogoutButton />
               </>
