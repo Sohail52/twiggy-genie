@@ -117,6 +117,12 @@ export const searchResult = z.object({
   restaurants: z.array(
     restaurant.extend({ matching_dishes: z.number().int(), dishes: z.array(dish) }),
   ),
+  alternatives: z
+    .array(dish.extend({ restaurant_id: z.string(), restaurant_name: z.string() }))
+    .describe(
+      "Only when nothing matched: the closest dishes the user can safely have. Not what was asked " +
+        "for, so ask before adding one",
+    ),
   note: z.string().describe("What was left out, and why"),
 });
 

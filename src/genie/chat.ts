@@ -13,6 +13,7 @@ import { withTurnToken } from "@/commerce/tokens";
 import type { orderResult, placeResult, previewResult } from "@/mcp/schemas";
 import { isPlainYes } from "./consent";
 import { instructionsFor } from "./instructions";
+import { languageOf, LINES, type Language } from "./language";
 import { genieModel, thinkingLevel } from "./model";
 import { beginTurn, savePending, saveReply } from "./store";
 import {
@@ -32,9 +33,6 @@ type Writer = UIMessageStreamWriter<GenieMessage>;
 const MAX_STEPS = 10;
 /** Older tool results are long and out of date, so the model only sees recent ones. */
 const REPLIES_WITH_TOOLS = 2;
-
-const BUSY =
-  "Sorry, I can't think straight right now because my AI model is busy. Your cart is safe. Please try again in a minute.";
 
 export interface TurnOptions {
   userId: string;
@@ -81,12 +79,11 @@ const orderLine = ({ items, restaurant }: PreviewCard["cart"]) =>
   `${items.map((item) => `${item.quantity} × ${item.name}`).join(", ")} from ${restaurant?.name}`;
 
 /** Shows the order and asks for the yes. These words are ours, never the model's. */
-function askForYes(writer: Writer, { cart, reasons }: PreviewCard): void {
+function askForYes(writer: Writer, { cart, reasons }: PreviewCard, language: Language): void {
+  const lines = LINES[language];
   say(
     writer,
-    reasons
-      ? `${reasons.join(" ")} Are you sure? Say yes once more to place it.`
-      : `${orderLine(cart)}, ₹${cart.total}. Nothing is ordered yet. Shall I place this order?`,
+    reasons ? lines.askAgain(cart.total, reasons) : lines.ask(orderLine(cart), cart.total),
   );
   writer.write({ type: "data-preview", data: { cart, reasons } });
 }
@@ -122,7 +119,9 @@ async function placeConfirmed(
   writer: Writer,
   tools: TwiggyTools,
   approved: PreviewCard,
+  language: Language,
 ): Promise<PreviewCard | null> {
+  const lines = LINES[language];
   const result = await runVisibly<Placed>(
     writer,
     tools,
@@ -140,20 +139,12 @@ async function placeConfirmed(
       say(writer, `${result.error.message} ${again.error.message}`);
       return null;
     }
-    say(
-      writer,
-      result.error.code === "CART_CHANGED"
-        ? "Something in the order changed after I showed it to you, so please check it again."
-        : "That took a while, so I checked the order again.",
-    );
+    say(writer, result.error.code === "CART_CHANGED" ? lines.cartChanged : lines.expired);
     return { confirmationId: again.confirmation_id, cart: again.cart };
   }
   const { order, reconfirm } = result;
   if (order) {
-    say(
-      writer,
-      `Order placed! ${order.restaurant} is on it. ₹${order.total}, about ${order.eta_minutes} minutes. You can follow it right here.`,
-    );
+    say(writer, lines.placed(order.restaurant, order.total, order.eta_minutes));
     writer.write({ type: "data-order", data: { orderId: order.order_id } });
     return null;
   }
@@ -187,6 +178,12 @@ export async function runTurn({
   };
   const { pending: waiting, history } = await beginTurn(userId, conversationId, userMessage);
 
+  const language = languageOf(
+    history
+      .filter(({ role }) => role === "user")
+      .map(({ parts }) => parts.map((part) => (part.type === "text" ? part.text : "")).join(" ")),
+  );
+
   const stats: TurnStats = {
     model: null,
     inputTokens: 0,
@@ -211,7 +208,7 @@ export async function runTurn({
   };
 
   const confirmed = waiting !== null && isPlainYes(text) ? waiting : null;
-  const instructions = confirmed ? null : instructionsFor(userId, waiting !== null);
+  const instructions = confirmed ? null : instructionsFor(userId, waiting !== null, language);
   // Read while the tools connect. A failure is reported where it is awaited.
   instructions?.catch(() => {});
 
@@ -249,7 +246,7 @@ export async function runTurn({
     // Tools run while the model's turn is over, so the rest was the model.
     stats.modelMs = Date.now() - askedAt - stats.toolMs;
     if (stats.failed) {
-      say(writer, BUSY);
+      say(writer, LINES[language].busy);
       return;
     }
     stats.modelCalls = (await result.steps).length;
@@ -269,12 +266,12 @@ export async function runTurn({
       try {
         await withTurnToken(userId, (token) =>
           withTwiggyTools({ url: mcpUrl, token, fetch }, onOutput, async (tools) => {
-            if (confirmed) next = await placeConfirmed(writer, tools, confirmed);
+            if (confirmed) next = await placeConfirmed(writer, tools, confirmed, language);
             else await askModel(writer, tools);
             if (!next) return;
             // Saved before the user sees the question, so a fast yes finds it.
             await savePending(conversationId, next);
-            askForYes(writer, next);
+            askForYes(writer, next, language);
           }),
         );
       } catch (error) {

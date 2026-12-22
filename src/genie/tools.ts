@@ -39,6 +39,15 @@ export interface TwiggyTools {
   forModel: ToolSet;
 }
 
+/** For a preview asked for together with an add_to_cart that then failed. */
+const NOT_PREVIEWED: ToolError = {
+  error: {
+    code: "NOT_PREVIEWED",
+    message:
+      "add_to_cart was refused, so the cart is not what the user wants. Deal with that first.",
+  },
+};
+
 /**
  * The tool list is the same for every user and only changes with a new
  * deployment, so it is fetched once per process and not for every message.
@@ -66,18 +75,22 @@ export async function withTwiggyTools<T>(
     // Models may ask for several tools at once. Running them one by one, in the
     // order asked, means "add, then preview" can never preview the old cart.
     let last: Promise<unknown> = Promise.resolve();
-    const call = (name: string, args: unknown) => {
-      const next = last.then(async () => {
-        const startedAt = Date.now();
-        const output = unwrap(
-          await tools[name].execute!(args, { toolCallId: name, messages: [], context: {} }),
-        );
-        onOutput(name, output, Date.now() - startedAt);
-        return output;
-      });
+    const inOrder = <R>(run: () => Promise<R>) => {
+      const next = last.then(run);
       last = next.catch(() => {});
       return next;
     };
+    const execute = async (name: string, args: unknown) => {
+      const startedAt = Date.now();
+      const output = unwrap(
+        await tools[name].execute!(args, { toolCallId: name, messages: [], context: {} }),
+      );
+      onOutput(name, output, Date.now() - startedAt);
+      return output;
+    };
+
+    // The step an add_to_cart was refused in. All calls of a step see the same messages.
+    let refusedStep = -1;
     const forModel: ToolSet = {};
     for (const [name, { description, inputSchema }] of Object.entries(tools)) {
       // The model cannot place orders because it never gets the tool. Only
@@ -86,10 +99,16 @@ export async function withTwiggyTools<T>(
       forModel[name] = dynamicTool({
         description,
         inputSchema,
-        execute: async (args) => withoutIds(await call(name, args)),
+        execute: (args, { messages: { length: step } }) =>
+          inOrder(async () => {
+            if (name === "preview_order" && refusedStep === step) return NOT_PREVIEWED;
+            const output = await execute(name, args);
+            if (name === "add_to_cart" && isToolError(output)) refusedStep = step;
+            return withoutIds(output);
+          }),
       });
     }
-    return await run({ call, forModel });
+    return await run({ call: (name, args) => inOrder(() => execute(name, args)), forModel });
   } finally {
     await client.close();
   }

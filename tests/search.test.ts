@@ -119,6 +119,23 @@ describe("search guardrails", () => {
     expect(result.hidden.byAllergen).toBeGreaterThan(0);
   });
 
+  it("offers the closest safe dishes when nothing matches", async () => {
+    const user = await makeUser({ city: "Mumbai", allergens: ["egg"] });
+    const { restaurants: found, alternatives } = await searchRestaurants(user, {
+      query: "egg fried rice",
+      maxPrice: 300,
+    });
+    expect(found).toEqual([]);
+    expect(alternatives[0].name).toContain("Fried Rice");
+    expect(new Set(alternatives.map(({ name }) => name)).size).toBe(alternatives.length);
+    for (const dish of alternatives) {
+      expect(dish.allergens).not.toContain("egg");
+      expect(dish.price).toBeLessThanOrEqual(300);
+      expect(dish.restaurant.name).toBeTruthy();
+    }
+    expect((await searchRestaurants(user, { query: "biryani" })).alternatives).toEqual([]);
+  });
+
   const cases: [Diet, Allergen[]][] = [
     ["jain", ["gluten"]],
     ["veg", ["dairy"]],

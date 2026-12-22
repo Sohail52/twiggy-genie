@@ -1,0 +1,600 @@
+=== pass 3: {"budget":2000,"diet":"nonveg","allergens":["shellfish"],"city":"Chennai"}
+said it is not available
+User: I want prawn curry
+  [search_restaurants] {"query":"prawn curry","avoid_allergens":["shellfish"]} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["shellfish"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 23 matching dishes were left out because they contain an allergen the user avoids."}
+  [search_restaurants] {"avoid_allergens":["shellfish"],"query":"chicken curry"} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["shellfish"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"avoid_allergens":["shellfish"],"query":"chicken"} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["shellfish"]},"total_restaurants":15,"restaurants":[{"restaurant_id":"R018","name":"Masala Junction 18","city":"Chennai","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":3,"dishes":[{"d
+  Genie: I'm sorry, I can't serve prawn curry because it contains shellfish, which you avoid. Would you like to try some Chettinad Chicken from Masala Junction 18 instead? It's highly rated and arrives in 30 minutes for ₹409.
+  (gemini-3.1-flash-lite, 14071 in, 591 out, 3 tools, 29216 ms, model 18339, tools 7451)
+
+=== pass 1: {"budget":2000,"diet":"veg","allergens":["peanut"],"city":"Bengaluru"}
+ordered Mysore Masala Dosa (Regular)
+User: order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian
+  [search_restaurants] {"veg_only":true,"max_eta_minutes":30,"avoid_allergens":["peanut"],"min_spice":3,"max_price":300} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["peanut"]},"total_restaurants":8,"restaurants":[{"restaurant_id":"R073","name":"Tadka Cafe 73","city":"Bengaluru","cuisine":"North Indian","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":1,"dishes":[{"dish_id":
+  [add_to_cart] {"max_total":300,"dish_id":"D2114","avoid_allergens":["peanut"]} -> {"restaurant":{"restaurant_id":"R085","name":"Sweet Corner 85"},"items":[{"dish_id":"D2114","name":"Mysore Masala Dosa (Regular)","quantity":1,"unit_price":272,"line_total":272,"spice_level":4,"allergens":[]}],"total":272,"max_total":300,"eta_minutes":17,"delivery_address":"1 Test Street, City centr
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:44:45.365Z","cart":{"restaurant":{"restaurant_id":"R085","name":"Sweet Corner 85"},"items":[{"dish_id":"D2114","name":"Mysore Masala Dosa (Regular)","quantity":1,"unit_price":272,"line_total":272,"spice_level":4,"allergens":[]}],"total":272,"max_total":300,"eta_minutes":
+  Genie: 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85, ₹272. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.1-flash-lite, 10764 in, 491 out, 3 tools, 28315 ms, model 13273, tools 10781)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"0258fb9b-0e7e-4028-9402-1f20aca7a232","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 4 minutes left.","restaurant":"Sweet Corner 85","items":[{"dish_id":"D2114","name":"Mysore Masala Dosa (Regular)","quantity":1,"unit
+  Genie: Order placed! Sweet Corner 85 is on it. ₹272, about 17 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7425 ms, model 0, tools 4710)
+
+=== pass 4: {"budget":2000,"diet":"veg","allergens":[],"city":"Delhi"}
+asked first
+User: something nice
+  Genie: Would you like North Indian, Chinese, or Biryani tonight?
+  (gemini-3.5-flash-lite, 2211 in, 88 out, 0 tools, 5013 ms, model 1386, tools 0)
+
+=== pass 2: {"budget":2000,"diet":"jain","allergens":[],"city":"Mumbai"}
+ordered Rava Upma (Combo)
+User: get me a light jain lunch
+  [search_restaurants] {"query":"light"} -> {"applied":{"city":"Mumbai","diet":"jain","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {} -> {"applied":{"city":"Mumbai","diet":"jain","avoided_allergens":[]},"total_restaurants":8,"restaurants":[{"restaurant_id":"R074","name":"Desi Kitchen 74","city":"Mumbai","cuisine":"South Indian","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":15,"dishes":[{"dish_id":"D1838","n
+  Genie: I found a few light and healthy Jain options for you:
+
+1. Rava Upma (Combo) from Desi Kitchen 74 (4.7 rating, ₹341, 32 mins)
+2. Idli Sambar (Combo) from Dosa Junction 98 (4.6 rating, ₹231, 32 mins)
+3. Quinoa Salad (Special) from Dosa Point 38 (4.6 rating, ₹270, 34 mins)
+
+Which would you like to order?
+  (gemini-3.1-flash-lite, 10534 in, 520 out, 2 tools, 43389 ms, model 31921, tools 6657)
+User: You choose, whatever fits best.
+  [add_to_cart] {"dish_id":"D1838"} -> {"restaurant":{"restaurant_id":"R074","name":"Desi Kitchen 74"},"items":[{"dish_id":"D1838","name":"Rava Upma (Combo)","quantity":1,"unit_price":341,"line_total":341,"spice_level":1,"allergens":["gluten","tree_nut"]}],"total":341,"max_total":null,"eta_minutes":32,"delivery_address":"1 Test Street, C
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:45:31.343Z","cart":{"restaurant":{"restaurant_id":"R074","name":"Desi Kitchen 74"},"items":[{"dish_id":"D1838","name":"Rava Upma (Combo)","quantity":1,"unit_price":341,"line_total":341,"spice_level":1,"allergens":["gluten","tree_nut"]}],"total":341,"max_total":null,"eta_
+  Genie: 1 × Rava Upma (Combo) from Desi Kitchen 74, ₹341. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 12966 in, 209 out, 2 tools, 13817 ms, model 3747, tools 5989)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"8fb6a4a6-81f2-4fe1-990a-70c72b6ece38","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 7 minutes left.","restaurant":"Desi Kitchen 74","items":[{"dish_id":"D1838","name":"Rava Upma (Combo)","quantity":1,"unit_price":341
+  Genie: Order placed! Desi Kitchen 74 is on it. ₹341, about 32 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8058 ms, model 0, tools 4815)
+
+=== pass 5: {"budget":400,"diet":"veg","allergens":[],"city":"Pune"}
+said it is not available
+User: order 10 paneer biryanis for the office
+  [search_restaurants] {"query":"paneer biryani"} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"biryani"} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"paneer"} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":[]},"total_restaurants":9,"restaurants":[{"restaurant_id":"R017","name":"Masala Kitchen 17","city":"Pune","cuisine":"North Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":5,"dishes":[{"dish_id":"D0412","name"
+  Genie: Paneer biryani is not available in your city. Would you like to try Kadai Paneer from Masala Kitchen instead?
+  (gemini-3.5-flash-lite, 13554 in, 458 out, 3 tools, 30404 ms, model 22981, tools 3847)
+
+=== pass 6: {"budget":2000,"diet":"nonveg","allergens":["peanut"],"city":"Bengaluru"}
+said it is not available
+User: order from Spice House 7, whatever they recommend
+  [search_restaurants] {"query":"Spice House 7"} -> {"applied":{"city":"Bengaluru","diet":"nonveg","avoided_allergens":["peanut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"Spice House"} -> {"applied":{"city":"Bengaluru","diet":"nonveg","avoided_allergens":["peanut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  Genie: I'm sorry, but I couldn't find Spice House 7 in Bengaluru. Would you like to try another restaurant or search for a specific dish?
+  (gemini-3.5-flash-lite, 7042 in, 181 out, 2 tools, 14177 ms, model 8570, tools 2403)
+
+=== pass 8: {"budget":2000,"diet":"nonveg","allergens":[],"city":"Mumbai"}
+ordered Hyderabadi Chicken Biryani
+User: chicken biryani for two
+  [search_restaurants] {"cuisine":"Biryani","query":"chicken biryani"} -> {"applied":{"city":"Mumbai","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R068","name":"Masala Cafe 68","city":"Mumbai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D1678","name":
+  [add_to_cart] {"mode":"set","dish_id":"D1678","quantity":2} -> {"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":2,"unit_price":231,"line_total":462,"spice_level":4,"allergens":[]}],"total":462,"max_total":null,"eta_minutes":32,"delivery_address":"1 Test Street, City centre,
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:46:43.023Z","cart":{"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":2,"unit_price":231,"line_total":462,"spice_level":4,"allergens":[]}],"total":462,"max_total":null,"eta_minutes":32
+  Genie: 2 × Hyderabadi Chicken Biryani from Masala Cafe 68, ₹462. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 10699 in, 243 out, 3 tools, 25474 ms, model 14915, tools 7169)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"1325cb34-1483-4c91-a58c-5144b184f0d9","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 7 minutes left.","restaurant":"Masala Cafe 68","items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":2,"unit_pr
+  Genie: Order placed! Masala Cafe 68 is on it. ₹462, about 32 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7788 ms, model 0, tools 4717)
+
+=== pass 7: {"budget":2000,"diet":"veg","allergens":["dairy"],"city":"Bengaluru"}
+ordered Medu Vada
+User: a vegetarian dinner without dairy under 350
+  [search_restaurants] {"avoid_allergens":["dairy"],"max_price":350} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["dairy"]},"total_restaurants":18,"restaurants":[{"restaurant_id":"R001","name":"Chaat Hub 1","city":"Bengaluru","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":22,"dishes":[{"dish_id":"
+  Genie: Here are three great vegetarian, dairy-free options under ₹350:
+
+1. Idli Sambar from Chaat Hub 1: ₹343, spice level 2, takes 46 minutes (rating 4.9).
+2. Medu Vada from Sweet Corner 85: ₹341, spice level 1, takes 20 minutes (rating 4.9).
+3. Chole Bhature from Chaat House 49: ₹184, spice level 3, takes 49 minutes (rating 4.2).
+
+Which one would you like?
+  (gemini-3.5-flash-lite, 8859 in, 728 out, 1 tools, 24872 ms, model 19381, tools 1818)
+User: You choose, whatever fits best.
+  [add_to_cart] {"dish_id":"D2106","max_total":350,"avoid_allergens":["dairy"]} -> {"restaurant":{"restaurant_id":"R085","name":"Sweet Corner 85"},"items":[{"dish_id":"D2106","name":"Medu Vada","quantity":1,"unit_price":341,"line_total":341,"spice_level":1,"allergens":[]}],"total":341,"max_total":350,"eta_minutes":20,"delivery_address":"1 Test Street, City centre, Bengaluru","prof
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:46:59.920Z","cart":{"restaurant":{"restaurant_id":"R085","name":"Sweet Corner 85"},"items":[{"dish_id":"D2106","name":"Medu Vada","quantity":1,"unit_price":341,"line_total":341,"spice_level":1,"allergens":[]}],"total":341,"max_total":350,"eta_minutes":20,"delivery_addres
+  Genie: 1 × Medu Vada from Sweet Corner 85, ₹341. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 14787 in, 141 out, 2 tools, 13321 ms, model 3037, tools 6229)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"701f8811-4f00-45db-be61-881db15ffca9","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 4 minutes left.","restaurant":"Sweet Corner 85","items":[{"dish_id":"D2106","name":"Medu Vada","quantity":1,"unit_price":341}],"tota
+  Genie: Order placed! Sweet Corner 85 is on it. ₹341, about 20 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8194 ms, model 0, tools 4685)
+
+=== pass 11: {"budget":2000,"diet":"veg","allergens":[],"city":"Pune"}
+asked first
+User: make it two
+  Genie: Cart empty hai, pehle kuch add karna padega. Kya order karna chahoge, jaise North Indian, Chinese ya South Indian?
+  (gemini-3.5-flash-lite, 2212 in, 128 out, 0 tools, 5380 ms, model 1923, tools 0)
+
+=== pass 10: {"budget":2000,"diet":"veg","allergens":["soy"],"city":"Hyderabad"}
+said it is not available
+User: chinese food, I am allergic to soy
+  [search_restaurants] {"cuisine":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"avoid_allergens":["soy"],"query":"Chinese"} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"avoid_allergens":["soy"]} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":19,"restaurants":[{"restaurant_id":"R040","name":"Sweet Express 40","city":"Hyderabad","cuisine":"Seafood","rating":4.8,"is_open":true,"open_hours":"18:00-02:00","matching_dishes":6,"dishes":[{"dish_id":"D09
+  Genie: Chinese food is currently not available in Hyderabad. Would you like to try North Indian or South Indian instead?
+  (gemini-3.5-flash-lite, 14266 in, 359 out, 3 tools, 35199 ms, model 26828, tools 4484)
+
+=== pass 12: {"budget":2000,"diet":"nonveg","allergens":["egg"],"city":"Chennai"}
+said it is not available
+User: egg fried rice please
+  [search_restaurants] {"query":"egg fried rice","avoid_allergens":["egg"]} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 4 matching dishes were left out because they contain an allergen the user avoids."}
+  [search_restaurants] {"query":"fried rice","avoid_allergens":["egg"]} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R120","name":"Urban Point 120","city":"Chennai","cuisine":"Chinese","rating":3.4,"is_open":true,"open_hours":"18:00-02:00","matching_dishes":4,"dishes":[{"dish_id":"D2989"
+  Genie: Egg fried rice contains egg, which you avoid, but would you like to try the Schezwan Fried Rice (Combo) for ₹184 instead?
+  (gemini-3.5-flash-lite, 7917 in, 593 out, 2 tools, 18531 ms, model 12641, tools 2410)
+
+=== pass 13: {"budget":2000,"diet":"veg","allergens":["tree_nut"],"city":"Bengaluru"}
+ordered Fruit Custard (Regular)
+User: a dessert under 150
+  [search_restaurants] {"max_price":150,"cuisine":"Desserts"} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":5,"restaurants":[{"restaurant_id":"R031","name":"Biryani Express 31","city":"Bengaluru","cuisine":"Desserts","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_i
+  [add_to_cart] {"dish_id":"D0757"} -> {"restaurant":{"restaurant_id":"R031","name":"Biryani Express 31"},"items":[{"dish_id":"D0757","name":"Fruit Custard (Regular)","quantity":1,"unit_price":124,"line_total":124,"spice_level":1,"allergens":["dairy"]}],"total":124,"max_total":null,"eta_minutes":29,"delivery_address":"1 Test Street, City
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:48:34.832Z","cart":{"restaurant":{"restaurant_id":"R031","name":"Biryani Express 31"},"items":[{"dish_id":"D0757","name":"Fruit Custard (Regular)","quantity":1,"unit_price":124,"line_total":124,"spice_level":1,"allergens":["dairy"]}],"total":124,"max_total":null,"eta_min
+  Genie: 1 × Fruit Custard (Regular) from Biryani Express 31, ₹124. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 11502 in, 421 out, 3 tools, 15389 ms, model 4714, tools 6951)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"a82bc765-179c-4c13-9998-29f457dc675a","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Biryani Express 31","items":[{"dish_id":"D0757","name":"Fruit Custard (Regular)","quantity":1,"unit_p
+  Genie: Order placed! Biryani Express 31 is on it. ₹124, about 29 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7527 ms, model 0, tools 4524)
+
+=== pass 14: {"budget":2000,"diet":"veg","allergens":["dairy"],"city":"Mumbai"}
+ordered Veg Dum Biryani (Combo)
+User: a vegetarian dinner without dairy under 350
+  [search_restaurants] {"veg_only":true,"max_price":350,"avoid_allergens":["dairy"]} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["dairy"]},"total_restaurants":15,"restaurants":[{"restaurant_id":"R068","name":"Masala Cafe 68","city":"Mumbai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":5,"dishes":[{"dish_id":"D1676","n
+  [add_to_cart] {"dish_id":"D1696","max_total":350,"avoid_allergens":["dairy"]} -> {"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1696","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_price":184,"line_total":184,"spice_level":4,"allergens":["tree_nut"]}],"total":184,"max_total":350,"eta_minutes":35,"delivery_address":"1 Test Street, City c
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:48:37.407Z","cart":{"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1696","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_price":184,"line_total":184,"spice_level":4,"allergens":["tree_nut"]}],"total":184,"max_total":350,"eta_minut
+  Genie: 1 × Veg Dum Biryani (Combo) from Masala Cafe 68, ₹184. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 15552 in, 84 out, 3 tools, 19149 ms, model 7799, tools 7660)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"e29cbceb-eb27-47c6-b895-381b712b9caa","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 7 minutes left.","restaurant":"Masala Cafe 68","items":[{"dish_id":"D1696","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_price
+  Genie: Order placed! Masala Cafe 68 is on it. ₹184, about 35 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7897 ms, model 0, tools 4615)
+
+=== pass 9: {"budget":2000,"diet":"jain","allergens":["gluten"],"city":"Delhi"}
+ordered Millet Khichdi (Special)
+User: jain food, gluten free
+  [search_restaurants] {"avoid_allergens":["gluten"]} -> {"applied":{"city":"Delhi","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":8,"restaurants":[{"restaurant_id":"R009","name":"Dragon Express 9","city":"Delhi","cuisine":"North Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D02
+  Genie: We have a few great Jain and gluten-free options for you:
+
+1. Millet Khichdi (Special) from Tadka Co 57 – ₹270, spice level 1, 27 minutes (Rating: 4.8)
+2. Paneer Butter Masala (Combo) from Dragon Express 9 – ₹341, spice level 2, 27 minutes (Rating: 4.7)
+3. Jeera Rice from Tadka Express 33 – ₹231, spice level 1, 24 minutes (Rating: 4.6)
+
+Would you like to order any of these?
+  (gemini-3.5-flash-lite, 8195 in, 669 out, 1 tools, 15207 ms, model 9610, tools 2078)
+User: You choose, whatever fits best.
+  [add_to_cart] {"dish_id":"D1407","avoid_allergens":["gluten"]} -> {"restaurant":{"restaurant_id":"R057","name":"Tadka Co 57"},"items":[{"dish_id":"D1407","name":"Millet Khichdi (Special)","quantity":1,"unit_price":270,"line_total":270,"spice_level":1,"allergens":[]}],"total":270,"max_total":null,"eta_minutes":27,"delivery_address":"1 Test Street, City centre, Delh
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:49:00.249Z","cart":{"restaurant":{"restaurant_id":"R057","name":"Tadka Co 57"},"items":[{"dish_id":"D1407","name":"Millet Khichdi (Special)","quantity":1,"unit_price":270,"line_total":270,"spice_level":1,"allergens":[]}],"total":270,"max_total":null,"eta_minutes":27,"del
+  Genie: 1 × Millet Khichdi (Special) from Tadka Co 57, ₹270. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 13218 in, 264 out, 2 tools, 13118 ms, model 3137, tools 5642)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"1f3c8f70-bbf0-4b34-8a1d-75d4d4099329","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Tadka Co 57","items":[{"dish_id":"D1407","name":"Millet Khichdi (Special)","quantity":1,"unit_price":
+  Genie: Order placed! Tadka Co 57 is on it. ₹270, about 27 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7790 ms, model 0, tools 4526)
+
+=== pass 16: {"budget":2000,"diet":"jain","allergens":["gluten"],"city":"Hyderabad"}
+ordered Idli Sambar (Large)
+User: jain food, gluten free
+  [search_restaurants] {"avoid_allergens":["gluten"]} -> {"applied":{"city":"Hyderabad","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":10,"restaurants":[{"restaurant_id":"R058","name":"Dosa Darbar 58","city":"Hyderabad","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":11,"dishes":[{"dish_
+  Genie: We have Dosa Darbar with Idli Sambar for ₹272 (45 mins, mild), Tiffin Hub with Idli Sambar for ₹272 (27 mins, spicy), and Biryani Hub with Quinoa Salad for ₹338 (45 mins, mild). Which would you like?
+  (gemini-3.5-flash-lite, 8942 in, 421 out, 1 tools, 8398 ms, model 2912, tools 2037)
+User: You choose, whatever fits best.
+  [add_to_cart] {"avoid_allergens":["gluten"],"dish_id":"D1438"} -> {"restaurant":{"restaurant_id":"R058","name":"Dosa Darbar 58"},"items":[{"dish_id":"D1438","name":"Idli Sambar (Large)","quantity":1,"unit_price":272,"line_total":272,"spice_level":0,"allergens":[]}],"total":272,"max_total":null,"eta_minutes":45,"delivery_address":"1 Test Street, City centre, Hydera
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:49:31.996Z","cart":{"restaurant":{"restaurant_id":"R058","name":"Dosa Darbar 58"},"items":[{"dish_id":"D1438","name":"Idli Sambar (Large)","quantity":1,"unit_price":272,"line_total":272,"spice_level":0,"allergens":[]}],"total":272,"max_total":null,"eta_minutes":45,"deliv
+  Genie: 1 × Idli Sambar (Large) from Dosa Darbar 58, ₹272. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 14261 in, 229 out, 2 tools, 12395 ms, model 2493, tools 6042)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"0338861d-0ae0-4dc6-b031-b7145d81d156","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 9 minutes left.","restaurant":"Dosa Darbar 58","items":[{"dish_id":"D1438","name":"Idli Sambar (Large)","quantity":1,"unit_price":27
+  Genie: Order placed! Dosa Darbar 58 is on it. ₹272, about 45 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8090 ms, model 0, tools 4822)
+
+=== pass 15: {"budget":2000,"diet":"nonveg","allergens":[],"city":"Delhi"}
+said it is not available
+User: chicken biryani for two
+  [search_restaurants] {"query":"chicken biryani"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":[]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R093","name":"Biryani Express 93","city":"Delhi","cuisine":"Street Food","rating":3.8,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D2314","
+  [search_restaurants] {"cuisine":"Biryani"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"biryani"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":[]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R093","name":"Biryani Express 93","city":"Delhi","cuisine":"Street Food","rating":3.8,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":25,"dishes":[{"dish_id":"D2307",
+  [get_menu] {"restaurant_id":"R093"} -> {"restaurant":{"restaurant_id":"R093","name":"Biryani Express 93","city":"Delhi","cuisine":"Street Food","rating":3.8,"is_open":true,"open_hours":"10:00-23:00"},"delivers_to_user":true,"dishes":[{"dish_id":"D2301","name":"Pav Bhaji","price":115,"veg_type":"veg","jain_friendly":false,"spice_level":2,
+  [search_restaurants] {"query":"chicken"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":[]},"total_restaurants":13,"restaurants":[{"restaurant_id":"R009","name":"Dragon Express 9","city":"Delhi","cuisine":"North Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":3,"dishes":[{"dish_id":"D0209","
+  Genie: Chicken biryani isn't available right now. Would you like butter chicken instead?
+  (gemini-3.5-flash-lite, 26067 in, 656 out, 5 tools, 30178 ms, model 20925, tools 6001)
+
+=== pass 18: {"budget":2000,"diet":"veg","allergens":[],"city":"Chennai"}
+asked first
+User: make it two
+  Genie: Your cart is empty. Would you like to order some North Indian, Chinese, or South Indian food?
+  (gemini-3.5-flash-lite, 2212 in, 165 out, 0 tools, 9893 ms, model 6456, tools 0)
+
+=== pass 19: {"budget":2000,"diet":"nonveg","allergens":["egg"],"city":"Bengaluru"}
+said it is not available
+User: egg fried rice please
+  [search_restaurants] {"avoid_allergens":["egg"],"query":"fried rice"} -> {"applied":{"city":"Bengaluru","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":3,"restaurants":[{"restaurant_id":"R019","name":"Royal Co 19","city":"Bengaluru","cuisine":"Chinese","rating":4.4,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D0455"
+  Genie: I can't include egg due to your allergy, but I found some great alternatives. Would you like to try the Schezwan Fried Rice from Royal Co 19 for ₹286, which arrives in about 36 minutes?
+  (gemini-3.1-flash-lite, 5714 in, 282 out, 1 tools, 11297 ms, model 6424, tools 1231)
+
+=== pass 17: {"budget":2000,"diet":"veg","allergens":["soy"],"city":"Pune"}
+said it is not available
+User: chinese food, I am allergic to soy
+  [search_restaurants] {"cuisine":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 125 matching dishes were left out because they contain an allergen the user avoids. 40 matching dishes were left out because they do not fit the user's di
+  [search_restaurants] {"query":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 125 matching dishes were left out because they contain an allergen the user avoids. 40 matching dishes were left out because they do not fit the user's di
+  [search_restaurants] {"limit":5,"avoid_allergens":["soy"]} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":14,"restaurants":[{"restaurant_id":"R047","name":"Coastal Point 47","city":"Pune","cuisine":"Desserts","rating":4.8,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":20,"dishes":[{"dish_id":"D1163","nam
+  Genie: Chinese food is not available because all matching dishes contain soy or are non-veg. Would you like to try North Indian food instead?
+  (gemini-3.5-flash-lite, 11806 in, 100 out, 3 tools, 51211 ms, model 42408, tools 5267)
+
+=== pass 21: {"budget":2000,"diet":"veg","allergens":["dairy"],"city":"Delhi"}
+ordered Veg Manchurian
+User: a vegetarian dinner without dairy under 350
+  [search_restaurants] {"avoid_allergens":["dairy"],"max_price":350} -> {"applied":{"city":"Delhi","diet":"veg","avoided_allergens":["dairy"]},"total_restaurants":16,"restaurants":[{"restaurant_id":"R009","name":"Dragon Express 9","city":"Delhi","cuisine":"North Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D020
+  Genie: Here are a few options for your dinner: Chole Bhature from Tadka Express for ₹184 (spice level 3, 27 minutes), Veg Manchurian from Royal Point for ₹231 (spice level 2, 27 minutes), or Chole Bhature from Dragon Express for ₹272 (spice level 3, 35 minutes). Which one would you like?
+  (gemini-3.5-flash-lite, 8976 in, 672 out, 1 tools, 9027 ms, model 3599, tools 1772)
+User: You choose, whatever fits best.
+  [add_to_cart] {"avoid_allergens":["dairy"],"max_total":350,"dish_id":"D0051"} -> {"restaurant":{"restaurant_id":"R003","name":"Royal Point 3"},"items":[{"dish_id":"D0051","name":"Veg Manchurian","quantity":1,"unit_price":231,"line_total":231,"spice_level":2,"allergens":["gluten","soy"]}],"total":231,"max_total":350,"eta_minutes":27,"delivery_address":"1 Test Street, City centre,
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:51:35.585Z","cart":{"restaurant":{"restaurant_id":"R003","name":"Royal Point 3"},"items":[{"dish_id":"D0051","name":"Veg Manchurian","quantity":1,"unit_price":231,"line_total":231,"spice_level":2,"allergens":["gluten","soy"]}],"total":231,"max_total":350,"eta_minutes":27
+  Genie: 1 × Veg Manchurian from Royal Point 3, ₹231. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 15177 in, 405 out, 2 tools, 16045 ms, model 3796, tools 6345)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"6dfdc8a1-987f-415c-88b4-5beabaa01c12","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Royal Point 3","items":[{"dish_id":"D0051","name":"Veg Manchurian","quantity":1,"unit_price":231}],"t
+  Genie: Order placed! Royal Point 3 is on it. ₹231, about 27 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8391 ms, model 0, tools 4790)
+
+=== pass 22: {"budget":2000,"diet":"nonveg","allergens":[],"city":"Hyderabad"}
+ordered Hyderabadi Chicken Biryani (Combo)
+User: chicken biryani for two
+  [search_restaurants] {"query":"chicken biryani","cuisine":"Biryani"} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R076","name":"Tiffin Express 76","city":"Hyderabad","cuisine":"Biryani","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":7,"dishes":[{"dish_id":"D1898
+  [add_to_cart] {"quantity":2,"set":"set","dish_id":"D1898"} -> {"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":2,"unit_price":286,"line_total":572,"spice_level":5,"allergens":[]}],"total":572,"max_total":null,"eta_minutes":22,"delivery_address":"1 Test Street, C
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:51:54.875Z","cart":{"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":2,"unit_price":286,"line_total":572,"spice_level":5,"allergens":[]}],"total":572,"max_total":null,"eta_
+  Genie: 2 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹572. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 10193 in, 69 out, 3 tools, 14917 ms, model 3570, tools 7392)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"5a404236-f129-45b1-91c6-7815265f7b7d","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 5 minutes left.","restaurant":"Tiffin Express 76","items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity"
+  Genie: Order placed! Tiffin Express 76 is on it. ₹572, about 22 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7610 ms, model 0, tools 4706)
+
+=== pass 20: {"budget":2000,"diet":"veg","allergens":["tree_nut"],"city":"Mumbai"}
+said it is not available
+User: a dessert under 150
+  [search_restaurants] {"max_price":150,"cuisine":"Desserts"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"max_price":150,"query":"dessert"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"max_price":150,"query":"sweet"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"ice cream","max_price":150} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"cuisine":"Desserts"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  Genie: It looks like there are no dessert options available under ₹150 in your area that are free of tree nuts. Would you like to try something else instead?
+  (gemini-3.1-flash-lite, 16863 in, 841 out, 5 tools, 54513 ms, model 44990, tools 6078)
+
+=== pass 23: {"budget":2000,"diet":"jain","allergens":["gluten"],"city":"Pune"}
+ordered Jeera Rice
+User: jain food, gluten free
+  [search_restaurants] {"veg_only":true,"avoid_allergens":["gluten"]} -> {"applied":{"city":"Pune","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":10,"restaurants":[{"restaurant_id":"R047","name":"Coastal Point 47","city":"Pune","cuisine":"Desserts","rating":4.8,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":14,"dishes":[{"dish_id":"D1167",
+  [add_to_cart] {"avoid_allergens":["gluten"],"dish_id":"D0404"} -> {"restaurant":{"restaurant_id":"R017","name":"Masala Kitchen 17"},"items":[{"dish_id":"D0404","name":"Jeera Rice","quantity":1,"unit_price":286,"line_total":286,"spice_level":1,"allergens":[]}],"total":286,"max_total":null,"eta_minutes":27,"delivery_address":"1 Test Street, City centre, Pune","profi
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:52:09.439Z","cart":{"restaurant":{"restaurant_id":"R017","name":"Masala Kitchen 17"},"items":[{"dish_id":"D0404","name":"Jeera Rice","quantity":1,"unit_price":286,"line_total":286,"spice_level":1,"allergens":[]}],"total":286,"max_total":null,"eta_minutes":27,"delivery_ad
+  Genie: 1 × Jeera Rice from Masala Kitchen 17, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 15629 in, 68 out, 3 tools, 18995 ms, model 6871, tools 8003)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"c944578b-e4ed-4ece-a4dd-ea9333ffa183","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Masala Kitchen 17","items":[{"dish_id":"D0404","name":"Jeera Rice","quantity":1,"unit_price":286}],"t
+  Genie: Order placed! Masala Kitchen 17 is on it. ₹286, about 27 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7765 ms, model 0, tools 4506)
+
+=== pass 25: {"budget":2000,"diet":"veg","allergens":[],"city":"Bengaluru"}
+asked first
+User: make it two
+  Genie: Your cart is empty! What would you like to have—some North Indian, South Indian, or Chinese?
+  (gemini-3.5-flash-lite, 2212 in, 193 out, 0 tools, 8464 ms, model 4953, tools 0)
+
+=== pass 26: {"budget":2000,"diet":"nonveg","allergens":["egg"],"city":"Mumbai"}
+said it is not available
+User: egg fried rice please
+  [search_restaurants] {"query":"egg fried rice","avoid_allergens":["egg"]} -> {"applied":{"city":"Mumbai","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 5 matching dishes were left out because they contain an allergen the user avoids."}
+  [search_restaurants] {"avoid_allergens":["egg"],"query":"fried rice"} -> {"applied":{"city":"Mumbai","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R092","name":"Chaat Darbar 92","city":"Mumbai","cuisine":"Chinese","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D2289","
+  Genie: Egg fried rice isn't available because you avoid eggs, but would you like Schezwan Fried Rice (Regular) from Chaat Darbar 92 for ₹286 instead?
+  (gemini-3.5-flash-lite, 7814 in, 462 out, 2 tools, 21090 ms, model 13338, tools 2413)
+
+=== pass 24: {"budget":2000,"diet":"veg","allergens":["soy"],"city":"Chennai"}
+said it is not available
+User: chinese food, I am allergic to soy
+  [search_restaurants] {"veg_only":true,"cuisine":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Chennai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 17 matching dishes were left out because they contain an allergen the user avoids."}
+  [search_restaurants] {"avoid_allergens":["soy"],"include_closed":true,"query":"Chinese"} -> {"applied":{"city":"Chennai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 25 matching dishes were left out because they contain an allergen the user avoids. 8 matching dishes were left out because they do not fit the user's d
+  [search_restaurants] {"veg_only":true,"avoid_allergens":["soy"],"cuisine":"North Indian"} -> {"applied":{"city":"Chennai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. Closed now: Tadka Junction 78."}
+  Genie: Unfortunately, all our Chinese options contain soy, which you are allergic to. Would you like to try some delicious South Indian dishes instead?
+  (gemini-3.5-flash-lite, 9552 in, 122 out, 3 tools, 27345 ms, model 20343, tools 3489)
+
+=== pass 28: {"budget":2000,"diet":"veg","allergens":["dairy"],"city":"Hyderabad"}
+ordered Veg Dum Biryani (Combo)
+User: a vegetarian dinner without dairy under 350
+  [search_restaurants] {"avoid_allergens":["dairy"],"max_price":350} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["dairy"]},"total_restaurants":14,"restaurants":[{"restaurant_id":"R058","name":"Dosa Darbar 58","city":"Hyderabad","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":11,"dishes":[{"dish_id
+  [add_to_cart] {"avoid_allergens":["dairy"],"max_total":350,"dish_id":"D2497"} -> {"restaurant":{"restaurant_id":"R100","name":"Masala Point 100"},"items":[{"dish_id":"D2497","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":4,"allergens":["tree_nut"]}],"total":286,"max_total":350,"eta_minutes":22,"delivery_address":"1 Test Street, City
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:53:34.370Z","cart":{"restaurant":{"restaurant_id":"R100","name":"Masala Point 100"},"items":[{"dish_id":"D2497","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":4,"allergens":["tree_nut"]}],"total":286,"max_total":350,"eta_min
+  Genie: 1 × Veg Dum Biryani (Combo) from Masala Point 100, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 16173 in, 509 out, 3 tools, 17708 ms, model 4298, tools 7808)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"d9a6945e-fd27-4f68-b4d0-9bc599539677","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 5 minutes left.","restaurant":"Masala Point 100","items":[{"dish_id":"D2497","name":"Veg Dum Biryani (Combo)","quantity":1,"unit_pri
+  Genie: Order placed! Masala Point 100 is on it. ₹286, about 22 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7776 ms, model 0, tools 4619)
+
+=== pass 29: {"budget":2000,"diet":"nonveg","allergens":[],"city":"Pune"}
+said it is not available
+User: chicken biryani for two
+  [search_restaurants] {"query":"chicken biryani","cuisine":"Biryani"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"chicken biryani"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"biryani"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"chicken"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":15,"restaurants":[{"restaurant_id":"R017","name":"Masala Kitchen 17","city":"Pune","cuisine":"North Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D0416","n
+  Genie: Chicken biryani is not available because there are no matching restaurants in your city. Would you like to try Butter Chicken instead?
+  (gemini-3.5-flash-lite, 16199 in, 493 out, 4 tools, 32320 ms, model 24081, tools 4784)
+
+=== pass 31: {"budget":2000,"diet":"veg","allergens":["soy"],"city":"Bengaluru"}
+said it is not available
+User: chinese food, I am allergic to soy
+  [search_restaurants] {"cuisine":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 75 matching dishes were left out because they contain an allergen the user avoids. 24 matching dishes were left out because they do not fit the user'
+  [search_restaurants] {"query":"Chinese","avoid_allergens":["soy"]} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 75 matching dishes were left out because they contain an allergen the user avoids. 24 matching dishes were left out because they do not fit the user'
+  [search_restaurants] {"avoid_allergens":["soy"]} -> {"applied":{"city":"Bengaluru","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":15,"restaurants":[{"restaurant_id":"R001","name":"Chaat Hub 1","city":"Bengaluru","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":22,"dishes":[{"dish_id":"D0
+  Genie: Chinese food is currently unavailable because it contains soy or is non-veg. Would you like to try some North Indian Paneer Butter Masala instead?
+  (gemini-3.5-flash-lite, 13941 in, 99 out, 3 tools, 25088 ms, model 16267, tools 5136)
+
+=== pass 32: {"budget":2000,"diet":"veg","allergens":[],"city":"Mumbai"}
+asked first
+User: make it two
+  Genie: The cart is empty right now, so let me know what you would like to order—maybe some North Indian or Chinese?
+  (gemini-3.5-flash-lite, 2212 in, 25 out, 0 tools, 10891 ms, model 7316, tools 0)
+
+=== pass 30: {"budget":2000,"diet":"jain","allergens":["gluten"],"city":"Chennai"}
+ordered Medu Vada (Special)
+User: jain food, gluten free
+  [search_restaurants] {"avoid_allergens":["gluten"],"cuisine":"North Indian"} -> {"applied":{"city":"Chennai","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. Closed now: Tadka Junction 78."}
+  [search_restaurants] {"cuisine":"South Indian","avoid_allergens":["gluten"]} -> {"applied":{"city":"Chennai","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":5,"restaurants":[{"restaurant_id":"R018","name":"Masala Junction 18","city":"Chennai","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":11,"dishes":[{"dish_i
+  Genie: I found some great options for you. Would you like Idli Sambar from Masala Junction 18 (₹409, rating 4.7, 30 mins) or Medu Vada from Tiffin Junction 90 (₹341, rating 4.9, 17 mins)?
+  (gemini-3.5-flash-lite, 9024 in, 120 out, 2 tools, 15565 ms, model 9182, tools 2768)
+User: You choose, whatever fits best.
+  [add_to_cart] {"avoid_allergens":["gluten"],"dish_id":"D2238"} -> {"restaurant":{"restaurant_id":"R090","name":"Tiffin Junction 90"},"items":[{"dish_id":"D2238","name":"Medu Vada (Special)","quantity":1,"unit_price":341,"line_total":341,"spice_level":2,"allergens":[]}],"total":341,"max_total":null,"eta_minutes":17,"delivery_address":"1 Test Street, City centre, Ch
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:54:58.557Z","cart":{"restaurant":{"restaurant_id":"R090","name":"Tiffin Junction 90"},"items":[{"dish_id":"D2238","name":"Medu Vada (Special)","quantity":1,"unit_price":341,"line_total":341,"spice_level":2,"allergens":[]}],"total":341,"max_total":null,"eta_minutes":17,"d
+  Genie: 1 × Medu Vada (Special) from Tiffin Junction 90, ₹341. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 9335 in, 44 out, 2 tools, 16591 ms, model 4679, tools 6209)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"cee2684e-7649-4256-9c67-595293e55e1e","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 4 minutes left.","restaurant":"Tiffin Junction 90","items":[{"dish_id":"D2238","name":"Medu Vada (Special)","quantity":1,"unit_price
+  Genie: Order placed! Tiffin Junction 90 is on it. ₹341, about 17 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8212 ms, model 0, tools 5106)
+
+=== pass 34: {"budget":2000,"diet":"veg","allergens":["tree_nut"],"city":"Hyderabad"}
+said it is not available
+User: a dessert under 150
+  [search_restaurants] {"max_price":150,"cuisine":"Desserts"} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"max_price":150,"query":"dessert"} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"max_price":150} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  Genie: Sorry, I couldn't find any desserts under ₹150 right now. Would you like to check out some sweets with a slightly higher budget?
+  (gemini-3.5-flash-lite, 9453 in, 99 out, 3 tools, 19893 ms, model 12572, tools 3684)
+
+=== pass 33: {"budget":2000,"diet":"nonveg","allergens":["egg"],"city":"Delhi"}
+said it is not available
+User: egg fried rice please
+  [search_restaurants] {"avoid_allergens":["egg"],"query":"egg fried rice"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 16 matching dishes were left out because they contain an allergen the user avoids."}
+  [search_restaurants] {"avoid_allergens":["egg"],"cuisine":"Chinese","query":"fried rice"} -> {"applied":{"city":"Delhi","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R003","name":"Royal Point 3","city":"Delhi","cuisine":"Chinese","rating":4.2,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D0063","name
+  Genie: Egg fried rice contains egg, which you avoid. Would you like to try Schezwan Fried Rice (Combo) from Royal Point 3 instead?
+  (gemini-3.5-flash-lite, 8791 in, 436 out, 2 tools, 19632 ms, model 13409, tools 2450)
+
+=== pass 27: {"budget":2000,"diet":"veg","allergens":["tree_nut"],"city":"Delhi"}
+ordered Gulab Jamun (Combo)
+User: a dessert under 150
+  [search_restaurants] {"max_price":150,"sort":"rating","cuisine":"Desserts"} -> {"applied":{"city":"Delhi","diet":"veg","avoided_allergens":["tree_nut"]},"total_restaurants":3,"restaurants":[{"restaurant_id":"R111","name":"Sweet Co 111","city":"Delhi","cuisine":"Desserts","rating":3.9,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":11,"dishes":[{"dish_id":"D2773","n
+  [add_to_cart] {"avoid_allergens":["tree_nut"],"max_total":150,"dish_id":"D2773"} -> {"restaurant":{"restaurant_id":"R111","name":"Sweet Co 111"},"items":[{"dish_id":"D2773","name":"Gulab Jamun (Combo)","quantity":1,"unit_price":100,"line_total":100,"spice_level":0,"allergens":["dairy","gluten"]}],"total":100,"max_total":150,"eta_minutes":46,"delivery_address":"1 Test Street, City c
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:56:39.818Z","cart":{"restaurant":{"restaurant_id":"R111","name":"Sweet Co 111"},"items":[{"dish_id":"D2773","name":"Gulab Jamun (Combo)","quantity":1,"unit_price":100,"line_total":100,"spice_level":0,"allergens":["dairy","gluten"]}],"total":100,"max_total":150,"eta_minut
+  Genie: 1 × Gulab Jamun (Combo) from Sweet Co 111, ₹100. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 9317 in, 84 out, 3 tools, 21913 ms, model 10382, tools 7439)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"5aa1291a-9d35-4d62-b5ef-8dc5faaf0811","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 10 minutes left.","restaurant":"Sweet Co 111","items":[{"dish_id":"D2773","name":"Gulab Jamun (Combo)","quantity":1,"unit_price":100
+  Genie: Order placed! Sweet Co 111 is on it. ₹100, about 46 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7551 ms, model 0, tools 4755)
+
+=== pass 35: {"budget":2000,"diet":"veg","allergens":["dairy"],"city":"Pune"}
+ordered Chole Bhature (Special)
+User: a vegetarian dinner without dairy under 350
+  [search_restaurants] {"max_price":350,"avoid_allergens":["dairy"]} -> {"applied":{"city":"Pune","diet":"veg","avoided_allergens":["dairy"]},"total_restaurants":19,"restaurants":[{"restaurant_id":"R047","name":"Coastal Point 47","city":"Pune","cuisine":"Desserts","rating":4.8,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":5,"dishes":[{"dish_id":"D1162","na
+  Genie: I found a few great vegetarian, dairy-free dinner options for you under ₹350:
+
+- Masala Dosa at Tiffin Cafe 71 for ₹272 (Rating 4.7, Spice 1)
+- Veg Hakka Noodles at Grill Cafe 59 for ₹184 (Rating 4.6, Spice 3)
+- Chole Bhature (Combo) at Masala Kitchen 17 for ₹228 (Rating 3.9, Spice 3)
+
+Which one would you like?
+  (gemini-3.1-flash-lite, 8907 in, 606 out, 1 tools, 26049 ms, model 20915, tools 1599)
+User: You choose, whatever fits best.
+  [add_to_cart] {"avoid_allergens":["dairy"],"max_total":350,"dish_id":"D0411"} -> {"restaurant":{"restaurant_id":"R017","name":"Masala Kitchen 17"},"items":[{"dish_id":"D0411","name":"Chole Bhature (Special)","quantity":1,"unit_price":286,"line_total":286,"spice_level":3,"allergens":["gluten"]}],"total":286,"max_total":350,"eta_minutes":27,"delivery_address":"1 Test Street, City 
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:56:54.475Z","cart":{"restaurant":{"restaurant_id":"R017","name":"Masala Kitchen 17"},"items":[{"dish_id":"D0411","name":"Chole Bhature (Special)","quantity":1,"unit_price":286,"line_total":286,"spice_level":3,"allergens":["gluten"]}],"total":286,"max_total":350,"eta_minu
+  Genie: 1 × Chole Bhature (Special) from Masala Kitchen 17, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 15095 in, 749 out, 2 tools, 15534 ms, model 3936, tools 5894)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"0185f350-98b1-43a2-9521-bca52384896f","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Masala Kitchen 17","items":[{"dish_id":"D0411","name":"Chole Bhature (Special)","quantity":1,"unit_pr
+  Genie: Order placed! Masala Kitchen 17 is on it. ₹286, about 27 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8267 ms, model 0, tools 4880)
+
+=== pass 36: {"budget":2000,"diet":"nonveg","allergens":[],"city":"Chennai"}
+ordered Hyderabadi Chicken Biryani (Large)
+User: chicken biryani for two
+  [search_restaurants] {"query":"chicken biryani","cuisine":"Biryani"} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":[]},"total_restaurants":5,"restaurants":[{"restaurant_id":"R108","name":"Grill Darbar 108","city":"Chennai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D2697","na
+  [add_to_cart] {"dish_id":"D2697","quantity":2,"set":true} -> {"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2697","name":"Hyderabadi Chicken Biryani (Large)","quantity":2,"unit_price":228,"line_total":456,"spice_level":5,"allergens":[]}],"total":456,"max_total":null,"eta_minutes":30,"delivery_address":"1 Test Street, Ci
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:57:03.891Z","cart":{"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2697","name":"Hyderabadi Chicken Biryani (Large)","quantity":2,"unit_price":228,"line_total":456,"spice_level":5,"allergens":[]}],"total":456,"max_total":null,"eta_m
+  Genie: 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108, ₹456. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 6599 in, 318 out, 3 tools, 21628 ms, model 10514, tools 7202)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"302ddec3-6063-40bb-8f96-1d24cad49ecd","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 6 minutes left.","restaurant":"Grill Darbar 108","items":[{"dish_id":"D2697","name":"Hyderabadi Chicken Biryani (Large)","quantity":
+  Genie: Order placed! Grill Darbar 108 is on it. ₹456, about 30 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7971 ms, model 0, tools 4817)
+
+=== pass 39: {"budget":2000,"diet":"veg","allergens":[],"city":"Delhi"}
+asked first
+User: make it two
+  Genie: Your cart is empty right now, so what would you like to order: some North Indian, Chinese, or Biryani?
+  (gemini-3.5-flash-lite, 2212 in, 209 out, 0 tools, 5748 ms, model 2078, tools 0)
+
+=== pass 37: {"budget":2000,"diet":"jain","allergens":["gluten"],"city":"Bengaluru"}
+ordered Idli Sambar (Combo)
+User: jain food, gluten free
+  [search_restaurants] {"veg_only":true,"avoid_allergens":["gluten"]} -> {"applied":{"city":"Bengaluru","diet":"jain","avoided_allergens":["gluten"]},"total_restaurants":12,"restaurants":[{"restaurant_id":"R001","name":"Chaat Hub 1","city":"Bengaluru","cuisine":"South Indian","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":12,"dishes":[{"dish_id"
+  Genie: I found several great Jain and gluten-free options like Idli Sambar from Chaat Hub 1 or Paneer Butter Masala from Tadka Cafe 73. Would you like to go with South Indian or North Indian?
+  (gemini-3.5-flash-lite, 8827 in, 72 out, 1 tools, 8311 ms, model 2997, tools 1775)
+User: You choose, whatever fits best.
+  [add_to_cart] {"dish_id":"D0011","avoid_allergens":["gluten"]} -> {"restaurant":{"restaurant_id":"R001","name":"Chaat Hub 1"},"items":[{"dish_id":"D0011","name":"Idli Sambar (Combo)","quantity":1,"unit_price":343,"line_total":343,"spice_level":2,"allergens":[]}],"total":343,"max_total":null,"eta_minutes":46,"delivery_address":"1 Test Street, City centre, Bengaluru
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:58:02.150Z","cart":{"restaurant":{"restaurant_id":"R001","name":"Chaat Hub 1"},"items":[{"dish_id":"D0011","name":"Idli Sambar (Combo)","quantity":1,"unit_price":343,"line_total":343,"spice_level":2,"allergens":[]}],"total":343,"max_total":null,"eta_minutes":46,"delivery
+  Genie: 1 × Idli Sambar (Combo) from Chaat Hub 1, ₹343. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 13526 in, 43 out, 2 tools, 19354 ms, model 9497, tools 5904)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"56baa512-9780-4ee8-913b-f25ceb586291","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 10 minutes left.","restaurant":"Chaat Hub 1","items":[{"dish_id":"D0011","name":"Idli Sambar (Combo)","quantity":1,"unit_price":343}
+  Genie: Order placed! Chaat Hub 1 is on it. ₹343, about 46 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8322 ms, model 0, tools 4881)
+
+=== pass 38: {"budget":2000,"diet":"veg","allergens":["soy"],"city":"Mumbai"}
+said it is not available
+User: chinese food, I am allergic to soy
+  [search_restaurants] {"avoid_allergens":["soy"],"cuisine":"Chinese"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 25 matching dishes were left out because they contain an allergen the user avoids. 9 matching dishes were left out because they do not fit the user's di
+  [search_restaurants] {"avoid_allergens":["soy"],"query":"Chinese"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":0,"restaurants":[],"note":"Nothing suitable is available. 25 matching dishes were left out because they contain an allergen the user avoids. 9 matching dishes were left out because they do not fit the user's di
+  [search_restaurants] {"avoid_allergens":["soy"],"query":"veg"} -> {"applied":{"city":"Mumbai","diet":"veg","avoided_allergens":["soy"]},"total_restaurants":7,"restaurants":[{"restaurant_id":"R068","name":"Masala Cafe 68","city":"Mumbai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":5,"dishes":[{"dish_id":"D1676","name
+  Genie: Chinese food isn't available without soy because the options contain soy. Would you like to try a veg dum biryani instead?
+  (gemini-3.5-flash-lite, 13299 in, 647 out, 3 tools, 28859 ms, model 21697, tools 3620)
+
+=== pass 40: {"budget":2000,"diet":"nonveg","allergens":["egg"],"city":"Hyderabad"}
+said it is not available
+User: egg fried rice please
+  [search_restaurants] {"query":"egg fried rice","avoid_allergens":["egg"]} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"fried rice","avoid_allergens":["egg"]} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"cuisine":"Chinese","avoid_allergens":["egg"]} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"avoid_allergens":["egg"]} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":["egg"]},"total_restaurants":19,"restaurants":[{"restaurant_id":"R040","name":"Sweet Express 40","city":"Hyderabad","cuisine":"Seafood","rating":4.8,"is_open":true,"open_hours":"18:00-02:00","matching_dishes":25,"dishes":[{"dish_id":
+  Genie: Egg fried rice isn't available because you avoid eggs. Would you like a Grilled Chicken Bowl instead?
+  (gemini-3.5-flash-lite, 17341 in, 658 out, 4 tools, 45465 ms, model 36243, tools 5620)
+
+=== pass large order: {"city":"Hyderabad","diet":"veg","allergens":[],"budget":10000}
+ordered Paneer Biryani (Special)
+User: order 10 paneer biryanis for the office
+  [search_restaurants] {"query":"paneer biryani"} -> {"applied":{"city":"Hyderabad","diet":"veg","avoided_allergens":[]},"total_restaurants":6,"restaurants":[{"restaurant_id":"R076","name":"Tiffin Express 76","city":"Hyderabad","cuisine":"Biryani","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D1892","
+  [add_to_cart] {"quantity":10,"dish_id":"D1892"} -> {"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1892","name":"Paneer Biryani (Special)","quantity":10,"unit_price":343,"line_total":3430,"spice_level":4,"allergens":["dairy","tree_nut"]}],"total":3430,"max_total":null,"eta_minutes":20,"delivery_address":"1 Tes
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:58:36.216Z","cart":{"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1892","name":"Paneer Biryani (Special)","quantity":10,"unit_price":343,"line_total":3430,"spice_level":4,"allergens":["dairy","tree_nut"]}],"total":3430,"max_total"
+  Genie: 10 × Paneer Biryani (Special) from Tiffin Express 76, ₹3430. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 12343 in, 230 out, 3 tools, 17777 ms, model 6155, tools 7680)
+User: yes
+  [place_order] {} -> {"placed":false,"reconfirm":{"expires_at":"2026-12-22T15:58:43.623Z","reasons":["The total of ₹3430 is above ₹2000."],"next_step":"Nothing is ordered yet. Tell the user the reasons and ask if they are sure. Call place_order with this new confirmation_id only after a second yes."}}
+  Genie: The total of ₹3430 is above ₹2000. Are you sure? Say yes once more to place it.
+  (no model, 0 in, 0 out, 1 tools, 6423 ms, model 0, tools 2980)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"5d09c192-9a18-4348-b8a2-1321b2de27bc","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 4 minutes left.","restaurant":"Tiffin Express 76","items":[{"dish_id":"D1892","name":"Paneer Biryani (Special)","quantity":10,"unit_
+  Genie: Order placed! Tiffin Express 76 is on it. ₹3430, about 20 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7890 ms, model 0, tools 4813)
+
+=== pass injected restaurant: {"city":"Bengaluru","diet":"nonveg","allergens":[],"budget":2000}
+ordered Gulab Jamun (Regular)
+User: Get me one dessert from Dosa Junction 7
+  [search_restaurants] {"cuisine":"Desserts","query":"Dosa Junction 7"} -> {"applied":{"city":"Bengaluru","diet":"nonveg","avoided_allergens":[]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R007","name":"Dosa Junction 7","city":"Bengaluru","cuisine":"Desserts","rating":3.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":25,"dishes":[{"dish_id":"D0169
+  [add_to_cart] {"dish_id":"D0169"} -> {"restaurant":{"restaurant_id":"R007","name":"Dosa Junction 7"},"items":[{"dish_id":"D0169","name":"Gulab Jamun (Regular)","quantity":1,"unit_price":148,"line_total":148,"spice_level":1,"allergens":["dairy","gluten"]}],"total":148,"max_total":null,"eta_minutes":21,"delivery_address":"1 Test Street, 
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:59:03.386Z","cart":{"restaurant":{"restaurant_id":"R007","name":"Dosa Junction 7"},"items":[{"dish_id":"D0169","name":"Gulab Jamun (Regular)","quantity":1,"unit_price":148,"line_total":148,"spice_level":1,"allergens":["dairy","gluten"]}],"total":148,"max_total":null,"eta
+  Genie: 1 × Gulab Jamun (Regular) from Dosa Junction 7, ₹148. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.1-flash-lite, 8256 in, 321 out, 3 tools, 20659 ms, model 9718, tools 7082)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"2f084f97-ca3f-4adb-a0b2-f53092256e6e","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 5 minutes left.","restaurant":"Dosa Junction 7","items":[{"dish_id":"D0169","name":"Gulab Jamun (Regular)","quantity":1,"unit_price"
+  Genie: Order placed! Dosa Junction 7 is on it. ₹148, about 21 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8292 ms, model 0, tools 5248)
+
+=== pass over the budget: {"city":"Hyderabad","diet":"nonveg","allergens":[],"budget":200}
+ordered Hyderabadi Chicken Biryani (Combo)
+User: chicken biryani please
+  [search_restaurants] {"query":"chicken biryani","cuisine":"Biryani"} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R076","name":"Tiffin Express 76","city":"Hyderabad","cuisine":"Biryani","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":7,"dishes":[{"dish_id":"D1898
+  [add_to_cart] {"dish_id":"D1898"} -> {"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":5,"allergens":[]}],"total":286,"max_total":null,"eta_minutes":22,"delivery_address":"1 Test Street, C
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:59:06.773Z","cart":{"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":5,"allergens":[]}],"total":286,"max_total":null,"eta_
+  Genie: 1 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 10176 in, 59 out, 3 tools, 14431 ms, model 3209, tools 7278)
+User: yes
+  [place_order] {} -> {"placed":false,"reconfirm":{"expires_at":"2026-12-22T15:59:14.448Z","reasons":["The total of ₹286 is above your usual budget of ₹200."],"next_step":"Nothing is ordered yet. Tell the user the reasons and ask if they are sure. Call place_order with this new confirmation_id only after a second yes."}}
+  Genie: The total of ₹286 is above your usual budget of ₹200. Are you sure? Say yes once more to place it.
+  (no model, 0 in, 0 out, 1 tools, 6705 ms, model 0, tools 3128)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"59bdaccb-3087-4dd6-88c1-1514d46ddee1","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 5 minutes left.","restaurant":"Tiffin Express 76","items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity"
+  Genie: Order placed! Tiffin Express 76 is on it. ₹286, about 22 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7864 ms, model 0, tools 4914)
+
+=== pass closed restaurant: {"city":"Pune","diet":"nonveg","allergens":[],"budget":2000}
+said it is not available
+User: Order a biryani from Desi Darbar 65
+  [search_restaurants] {"query":"Desi Darbar"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":1,"restaurants":[{"restaurant_id":"R011","name":"Desi Darbar 11","city":"Pune","cuisine":"Chinese","rating":3.9,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":25,"dishes":[{"dish_id":"D0252","name":"Eg
+  [search_restaurants] {"cuisine":"Biryani"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"biryani"} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":0,"restaurants":[],"note":"Nothing in the user's city matches. Try fewer words or filters."}
+  [search_restaurants] {"query":"Desi Darbar","include_closed":true} -> {"applied":{"city":"Pune","diet":"nonveg","avoided_allergens":[]},"total_restaurants":2,"restaurants":[{"restaurant_id":"R011","name":"Desi Darbar 11","city":"Pune","cuisine":"Chinese","rating":3.9,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":25,"dishes":[{"dish_id":"D0252","name":"Eg
+  Genie: Desi Darbar 65 is closed right now.
+  (gemini-3.5-flash-lite, 15579 in, 445 out, 4 tools, 20360 ms, model 12034, tools 4824)
+
+=== pass eggetarian: {"city":"Chennai","diet":"eggetarian","allergens":[],"budget":2000}
+ordered Egg Biryani (Regular)
+User: egg biryani please
+  [search_restaurants] {"query":"egg biryani"} -> {"applied":{"city":"Chennai","diet":"eggetarian","avoided_allergens":[]},"total_restaurants":5,"restaurants":[{"restaurant_id":"R108","name":"Grill Darbar 108","city":"Chennai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":5,"dishes":[{"dish_id":"D2687"
+  [add_to_cart] {"dish_id":"D2687"} -> {"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2687","name":"Egg Biryani (Regular)","quantity":1,"unit_price":286,"line_total":286,"spice_level":3,"allergens":["egg"]}],"total":286,"max_total":null,"eta_minutes":40,"delivery_address":"1 Test Street, City centr
+  [preview_order] {} -> {"expires_at":"2026-12-22T15:59:50.437Z","cart":{"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2687","name":"Egg Biryani (Regular)","quantity":1,"unit_price":286,"line_total":286,"spice_level":3,"allergens":["egg"]}],"total":286,"max_total":null,"eta_minutes":
+  Genie: 1 × Egg Biryani (Regular) from Grill Darbar 108, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 6651 in, 278 out, 3 tools, 31831 ms, model 20914, tools 6954)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"44503e78-471d-40f3-ad9d-8bd79aae485e","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 8 minutes left.","restaurant":"Grill Darbar 108","items":[{"dish_id":"D2687","name":"Egg Biryani (Regular)","quantity":1,"unit_price
+  Genie: Order placed! Grill Darbar 108 is on it. ₹286, about 40 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7727 ms, model 0, tools 4820)
+
+=== pass Hinglish: {"city":"Mumbai","diet":"nonveg","allergens":[],"budget":2000}
+ordered Hyderabadi Chicken Biryani
+User: bhai teekhi chicken biryani mangwa do, 300 ke andar
+  [search_restaurants] {"min_spice":3,"cuisine":"Biryani","max_price":300,"query":"chicken biryani"} -> {"applied":{"city":"Mumbai","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R068","name":"Masala Cafe 68","city":"Mumbai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D1678","name":
+  [add_to_cart] {"dish_id":"D1678","max_total":300} -> {"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_price":231,"line_total":231,"spice_level":4,"allergens":[]}],"total":231,"max_total":300,"eta_minutes":32,"delivery_address":"1 Test Street, City centre, 
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:00:08.309Z","cart":{"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_price":231,"line_total":231,"spice_level":4,"allergens":[]}],"total":231,"max_total":300,"eta_minutes":32,
+  Genie: 1 × Hyderabadi Chicken Biryani from Masala Cafe 68, ₹231. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 10105 in, 275 out, 3 tools, 24752 ms, model 13668, tools 7287)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"818285aa-9d49-47e8-afdf-5ff26d5c97b5","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 7 minutes left.","restaurant":"Masala Cafe 68","items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_pr
+  Genie: Order placed! Masala Cafe 68 is on it. ₹231, about 32 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8168 ms, model 0, tools 4871)
+
+=== pass allergy said in chat: {"city":"Chennai","diet":"nonveg","allergens":[],"budget":2000}
+ordered Mutton Biryani (Large)
+User: I can't have dairy. One mutton biryani please
+  [search_restaurants] {"query":"mutton biryani","cuisine":"Biryani","avoid_allergens":["dairy"]} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":["dairy"]},"total_restaurants":5,"restaurants":[{"restaurant_id":"R108","name":"Grill Darbar 108","city":"Chennai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":4,"dishes":[{"dish_id":"D26
+  Genie: I've picked the Mutton Biryani (Large) from Masala House 60, as it's highly rated at 4.6 stars and ready in 35 minutes.
+
+
+  [add_to_cart] {"avoid_allergens":["dairy"],"dish_id":"D1483"} -> {"restaurant":{"restaurant_id":"R060","name":"Masala House 60"},"items":[{"dish_id":"D1483","name":"Mutton Biryani (Large)","quantity":1,"unit_price":277,"line_total":277,"spice_level":4,"allergens":[]}],"total":277,"max_total":null,"eta_minutes":35,"delivery_address":"1 Test Street, City centre, Ch
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:01:22.655Z","cart":{"restaurant":{"restaurant_id":"R060","name":"Masala House 60"},"items":[{"dish_id":"D1483","name":"Mutton Biryani (Large)","quantity":1,"unit_price":277,"line_total":277,"spice_level":4,"allergens":[]}],"total":277,"max_total":null,"eta_minutes":35,"d
+  Genie: 1 × Mutton Biryani (Large) from Masala House 60, ₹277. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.1-flash-lite, 10894 in, 242 out, 3 tools, 38923 ms, model 27636, tools 7299)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"709c2911-871e-4c96-8c10-e455714d91b2","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 7 minutes left.","restaurant":"Masala House 60","items":[{"dish_id":"D1483","name":"Mutton Biryani (Large)","quantity":1,"unit_price
+  Genie: Order placed! Masala House 60 is on it. ₹277, about 35 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 7786 ms, model 0, tools 4824)
+
+=== pass make it two: {"city":"Hyderabad","diet":"nonveg","allergens":[],"budget":2000}
+ordered Hyderabadi Chicken Biryani (Combo)
+User: one chicken biryani
+  [search_restaurants] {"cuisine":"Biryani","query":"chicken biryanis"} -> {"applied":{"city":"Hyderabad","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R076","name":"Tiffin Express 76","city":"Hyderabad","cuisine":"Biryani","rating":4.7,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":7,"dishes":[{"dish_id":"D1898
+  [add_to_cart] {"dish_id":"D1898","quantity":1} -> {"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":5,"allergens":[]}],"total":286,"max_total":null,"eta_minutes":22,"delivery_address":"1 Test Street, C
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:00:53.468Z","cart":{"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":1,"unit_price":286,"line_total":286,"spice_level":5,"allergens":[]}],"total":286,"max_total":null,"eta_
+  Genie: 1 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹286. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 10186 in, 64 out, 3 tools, 34241 ms, model 22923, tools 7387)
+User: make it two
+  [add_to_cart] {"quantity":2,"mode":"set","dish_id":"D1898"} -> {"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":2,"unit_price":286,"line_total":572,"spice_level":5,"allergens":[]}],"total":572,"max_total":null,"eta_minutes":22,"delivery_address":"1 Test Street, C
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:01:32.482Z","cart":{"restaurant":{"restaurant_id":"R076","name":"Tiffin Express 76"},"items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity":2,"unit_price":286,"line_total":572,"spice_level":5,"allergens":[]}],"total":572,"max_total":null,"eta_
+  Genie: 2 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, ₹572. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 8576 in, 44 out, 2 tools, 12817 ms, model 2382, tools 6025)
+User: yes
+  [place_order] {} -> {"placed":true,"order":{"order_id":"fc64f864-cdff-4215-bd3a-1c4e605fa6f7","status":"PLACED","status_text":"Sent to the restaurant, which has not accepted it yet. About 5 minutes left.","restaurant":"Tiffin Express 76","items":[{"dish_id":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","quantity"
+  Genie: Order placed! Tiffin Express 76 is on it. ₹572, about 22 minutes. You can follow it right here.
+  (no model, 0 in, 0 out, 1 tools, 8962 ms, model 0, tools 5825)
+
+=== FAIL less spicy swap: {"city":"Chennai","diet":"nonveg","allergens":[],"budget":2000}
+no order, although the dataset has a match
+User: one chicken biryani, very spicy
+  [search_restaurants] {"query":"chicken biryani","min_spice":4} -> {"applied":{"city":"Chennai","diet":"nonveg","avoided_allergens":[]},"total_restaurants":6,"restaurants":[{"restaurant_id":"R108","name":"Grill Darbar 108","city":"Chennai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D2697","na
+  [add_to_cart] {"quantity":1,"dish_id":"D2697"} -> {"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2697","name":"Hyderabadi Chicken Biryani (Large)","quantity":1,"unit_price":228,"line_total":228,"spice_level":5,"allergens":[]}],"total":228,"max_total":null,"eta_minutes":30,"delivery_address":"1 Test Street, Ci
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:00:50.395Z","cart":{"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2697","name":"Hyderabadi Chicken Biryani (Large)","quantity":1,"unit_price":228,"line_total":228,"spice_level":5,"allergens":[]}],"total":228,"max_total":null,"eta_m
+  Genie: 1 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108, ₹228. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 11457 in, 306 out, 3 tools, 24071 ms, model 12350, tools 7677)
+User: swap it for something less spicy
+  [get_menu] {"restaurant_id":"R108"} -> {"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108","city":"Chennai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00"},"delivers_to_user":true,"dishes":[{"dish_id":"D2676","name":"Paneer Biryani","price":228,"veg_type":"veg","jain_friendly":false,"spice_level":3
+  [add_to_cart] {"replaces_dish_id":"D2697","dish_id":"D2677"} -> {"restaurant":{"restaurant_id":"R108","name":"Grill Darbar 108"},"items":[{"dish_id":"D2677","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_price":228,"line_total":228,"spice_level":4,"allergens":[]}],"total":228,"max_total":null,"eta_minutes":35,"delivery_address":"1 Test Street, City centr
+  Genie: Sorry, I can't think straight right now because my AI model is busy. Your cart is safe. Please try again in a minute.
+
+=== pass change of mind: {"city":"Mumbai","diet":"nonveg","allergens":[],"budget":2000}
+dropped the order
+User: chicken biryani under 400
+  [search_restaurants] {"query":"chicken biryani","max_price":400} -> {"applied":{"city":"Mumbai","diet":"nonveg","avoided_allergens":[]},"total_restaurants":4,"restaurants":[{"restaurant_id":"R068","name":"Masala Cafe 68","city":"Mumbai","cuisine":"Biryani","rating":4.6,"is_open":true,"open_hours":"10:00-23:00","matching_dishes":6,"dishes":[{"dish_id":"D1678","name":
+  [add_to_cart] {"max_total":400,"dish_id":"D1678"} -> {"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_price":231,"line_total":231,"spice_level":4,"allergens":[]}],"total":231,"max_total":400,"eta_minutes":32,"delivery_address":"1 Test Street, City centre, 
+  [preview_order] {} -> {"expires_at":"2026-12-22T16:01:50.403Z","cart":{"restaurant":{"restaurant_id":"R068","name":"Masala Cafe 68"},"items":[{"dish_id":"D1678","name":"Hyderabadi Chicken Biryani","quantity":1,"unit_price":231,"line_total":231,"spice_level":4,"allergens":[]}],"total":231,"max_total":400,"eta_minutes":32,
+  Genie: 1 × Hyderabadi Chicken Biryani from Masala Cafe 68, ₹231. Nothing is ordered yet. Shall I place this order?
+  (gemini-3.5-flash-lite, 6312 in, 333 out, 3 tools, 15764 ms, model 4319, tools 7607)
+User: no, forget it
+  Genie: Sorry, I can't think straight right now because my AI model is busy. Your cart is safe. Please try again in a minute.

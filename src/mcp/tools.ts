@@ -60,9 +60,7 @@ function searchNote({ totalRestaurants, hidden }: SearchResult): string {
   ].filter(Boolean);
   if (totalRestaurants === 0) {
     left.unshift(
-      left.length > 0
-        ? "Nothing suitable is available."
-        : "Nothing in the user's city matches. Try fewer words or filters.",
+      left.length > 0 ? "Nothing suitable is available." : "Nothing in the user's city matches.",
     );
   }
   return left.join(" ") || "Nothing was left out.";
@@ -169,7 +167,8 @@ export function registerTools(server: McpServer, userId: string): void {
       title: "Search restaurants and dishes",
       description:
         "Finds open restaurants in the user's city with matching dishes they can safely eat. Diet " +
-        "and allergens are applied automatically. If it finds nothing, the note says why.",
+        "and allergens are applied automatically. If it finds nothing, the note says why and it lists the closest " +
+        "alternatives.",
       inputSchema: schemas.searchArgs,
       outputSchema: schemas.searchResult,
       annotations: READ,
@@ -189,6 +188,8 @@ export function registerTools(server: McpServer, userId: string): void {
           includeClosed: args.include_closed,
           sort: args.sort,
           limit: args.limit,
+          // Enough to choose from. get_menu has the rest.
+          dishesPerRestaurant: 3,
         });
         return {
           applied: {
@@ -201,6 +202,11 @@ export function registerTools(server: McpServer, userId: string): void {
             ...restaurantOut(restaurant),
             matching_dishes: restaurant.matchingDishes,
             dishes: restaurant.dishes.map(dishOut),
+          })),
+          alternatives: result.alternatives.map(({ restaurant, ...dish }) => ({
+            ...dishOut(dish),
+            restaurant_id: restaurant.id,
+            restaurant_name: restaurant.name,
           })),
           note: searchNote(result),
         };

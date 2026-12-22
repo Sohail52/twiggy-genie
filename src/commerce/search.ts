@@ -88,46 +88,58 @@ const COMPARE: Record<z.output<typeof searchInput>["sort"], (a: DishView, b: Dis
     spice: (a, b) => b.spiceLevel - a.spiceLevel,
   };
 
+/** How many of the words are in the dish's own name. */
+const wordsInName = (words: string[], { name }: DishView) =>
+  words.filter((word) => name.toLowerCase().includes(word)).length;
+
+const MAX_ALTERNATIVES = 5;
+
 /**
  * Finds restaurants in the user's city together with the matching dishes they
  * may eat. What was left out is reported in `hidden`, so a caller can explain
- * "every match contains soy" or "it is closed" instead of "nothing found".
+ * "every match contains soy" or "it is closed" instead of "nothing found". When
+ * nothing is left, `alternatives` has the closest dishes: any name and cuisine,
+ * but the same price, spice, time, diet and allergen limits.
  */
 export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const input = searchInput.parse(rawInput);
   const { profile, rules } = await rulesFor(userId, input.excludeAllergens);
 
-  const filters: (SQL | undefined)[] = [eq(restaurants.city, profile.city)];
-  if (input.cuisine) filters.push(eq(restaurants.cuisine, input.cuisine));
-  if (input.minRating !== undefined) filters.push(gte(restaurants.rating, input.minRating));
-  if (input.vegOnly) filters.push(eq(dishes.vegType, "veg"));
-  if (input.maxPrice !== undefined) filters.push(lte(dishes.price, input.maxPrice));
-  if (input.minSpice !== undefined) filters.push(gte(dishes.spiceLevel, input.minSpice));
-  if (input.maxSpice !== undefined) filters.push(lte(dishes.spiceLevel, input.maxSpice));
+  const limits: (SQL | undefined)[] = [eq(restaurants.city, profile.city)];
+  if (input.minRating !== undefined) limits.push(gte(restaurants.rating, input.minRating));
+  if (input.vegOnly) limits.push(eq(dishes.vegType, "veg"));
+  if (input.maxPrice !== undefined) limits.push(lte(dishes.price, input.maxPrice));
+  if (input.minSpice !== undefined) limits.push(gte(dishes.spiceLevel, input.minSpice));
+  if (input.maxSpice !== undefined) limits.push(lte(dishes.spiceLevel, input.maxSpice));
   const words = queryWords(input.query ?? "");
-  filters.push(...queryFilters(words));
+  const wanted = queryFilters(words);
+  if (input.cuisine) wanted.push(eq(restaurants.cuisine, input.cuisine));
 
-  const rows = await getDb()
-    .select({ restaurant: safeRestaurantColumns, dish: dishes })
-    .from(dishes)
-    .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
-    .where(and(...filters))
-    .orderBy(dishes.id);
+  const matching = async (filters: (SQL | undefined)[]) => {
+    const rows = await getDb()
+      .select({ restaurant: safeRestaurantColumns, dish: dishes })
+      .from(dishes)
+      .innerJoin(restaurants, eq(dishes.restaurantId, restaurants.id))
+      .where(and(...filters))
+      .orderBy(dishes.id);
+    return rows
+      .map(({ restaurant, dish }) => ({
+        restaurant,
+        view: dishView(dish, travelMinutes(restaurant, profile)),
+        blocks: blocksFor(dish, rules),
+      }))
+      .filter(({ view }) => view.etaMinutes <= (input.maxEtaMinutes ?? Infinity));
+  };
+  type Match = Awaited<ReturnType<typeof matching>>[number];
 
   const hidden = { byAllergen: 0, byDiet: 0 };
   const closed = new Map<string, string>();
-  const found = new Map<
-    string,
-    { restaurant: (typeof rows)[number]["restaurant"]; dishes: DishView[] }
-  >();
-  for (const { restaurant, dish } of rows) {
-    const view = dishView(dish, travelMinutes(restaurant, profile));
-    if (input.maxEtaMinutes !== undefined && view.etaMinutes > input.maxEtaMinutes) continue;
+  const found = new Map<string, { restaurant: Match["restaurant"]; dishes: DishView[] }>();
+  for (const { restaurant, view, blocks } of await matching([...limits, ...wanted])) {
     if (!restaurant.isOpen && !input.includeClosed) {
       closed.set(restaurant.id, restaurant.name);
       continue;
     }
-    const blocks = blocksFor(dish, rules);
     if (blocks.length > 0) {
       if (blocks.some((block) => block.code === "ALLERGEN_BLOCKED")) hidden.byAllergen++;
       if (blocks.some((block) => block.code === "DIET_BLOCKED")) hidden.byDiet++;
@@ -139,18 +151,34 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   }
 
   // A salad at "Biryani Hub" matches "biryani", but real biryanis come first.
-  const wordsInName = ({ name }: DishView) =>
-    words.filter((word) => name.toLowerCase().includes(word)).length;
   const compare = (a: DishView, b: DishView) =>
-    wordsInName(b) - wordsInName(a) || COMPARE[input.sort](a, b);
+    wordsInName(words, b) - wordsInName(words, a) || COMPARE[input.sort](a, b);
   const results = [...found.values()].map(({ restaurant, dishes: matches }) => ({
     ...restaurantView(restaurant),
     matchingDishes: matches.length,
     dishes: matches.sort(compare).slice(0, input.dishesPerRestaurant),
   }));
   results.sort(({ rating: ratingA, dishes: [a] }, { rating: ratingB, dishes: [b] }) =>
-    input.sort === "rating" ? wordsInName(b) - wordsInName(a) || ratingB - ratingA : compare(a, b),
+    input.sort === "rating"
+      ? wordsInName(words, b) - wordsInName(words, a) || ratingB - ratingA
+      : compare(a, b),
   );
+
+  const alternatives: (DishView & { restaurant: { id: string; name: string } })[] = [];
+  if (results.length === 0 && wanted.length > 0) {
+    const safe = (await matching(limits)).filter(
+      ({ restaurant, blocks }) => restaurant.isOpen && blocks.length === 0,
+    );
+    const names = new Set<string>();
+    for (const { restaurant, view } of safe.sort((a, b) => compare(a.view, b.view))) {
+      // "Idli Sambar (Large)" and "Idli Sambar" are one idea, not two.
+      const name = view.name.replace(/ \(.*\)$/, "");
+      if (names.has(name)) continue;
+      names.add(name);
+      alternatives.push({ ...view, restaurant: { id: restaurant.id, name: restaurant.name } });
+      if (alternatives.length === MAX_ALTERNATIVES) break;
+    }
+  }
 
   return {
     city: profile.city,
@@ -158,6 +186,7 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     avoidedAllergens: [...new Set(rules.allergens)].sort(),
     totalRestaurants: results.length,
     restaurants: results.slice(0, input.limit),
+    alternatives,
     hidden: { ...hidden, closedRestaurants: [...closed.values()] },
   };
 }

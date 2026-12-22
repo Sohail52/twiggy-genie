@@ -1,7 +1,7 @@
 const YES = new Set(
   (
     "yes yeah yep yup ya yess sure ok okay confirm confirmed approved absolutely definitely " +
-    "haan han haa ha hanji haanji bilkul chalega"
+    "haan han haa ha hanji haanji bilkul chalega pakka"
   ).split(" "),
 );
 

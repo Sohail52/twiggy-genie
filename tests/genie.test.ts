@@ -12,6 +12,7 @@ import { getDb } from "@/db";
 import { apiTokens, confirmations, conversations, dishes, restaurants } from "@/db/schema";
 import { runTurn } from "@/genie/chat";
 import { isPlainYes } from "@/genie/consent";
+import { languageOf } from "@/genie/language";
 import { withFallback } from "@/genie/model";
 import { latestConversation } from "@/genie/store";
 import type { GenieMessage } from "@/genie/types";
@@ -135,6 +136,21 @@ describe("isPlainYes", () => {
     "cancel",
     "haan lekin kam teekha",
   ])("refuses %j", (text) => expect(isPlainYes(text)).toBe(false));
+});
+
+describe("languageOf", () => {
+  it.each([
+    [["make it two"], "English"],
+    [["order from Spice House 7, whatever they recommend"], "English"],
+    [["yaar, get me a pizza please"], "English"],
+    [["Paneer Butter Masala"], "English"],
+    [["bhai teekhi chicken biryani mangwa do, 300 ke andar"], "Hinglish"],
+    [["kuch accha"], "Hinglish"],
+    [["मुझे बिरयानी चाहिए"], "Hinglish"],
+    [["kuch meetha chahiye", "yes"], "Hinglish"],
+    [["kuch meetha chahiye", "Gulab Jamun"], "Hinglish"],
+    [["kuch meetha chahiye", "show me something under 100"], "English"],
+  ])("%j is %s", (messages, language) => expect(languageOf(messages)).toBe(language));
 });
 
 describe("the yes gate", () => {
@@ -280,6 +296,32 @@ describe("the agent loop", () => {
     expect(dataOf(asked, "data-preview")).toMatchObject([
       { data: { cart: { items: [{ dish_id: dish.id, quantity: 3 }] } } },
     ]);
+  });
+
+  it("does not preview the old cart when the add before it was refused", async () => {
+    const user = await makeUser();
+    const [dish] = await openMenu();
+    await addToCart(user, { dishId: dish.id, quantity: 1 });
+    const { model, prompts } = scripted(
+      [{ tool: "add_to_cart", args: { dish_id: "D9999" } }, { tool: "preview_order" }],
+      "There is no such dish.",
+    );
+    const reply = await chat(user).send("swap it", model);
+    expect(dataOf(reply, "data-preview")).toEqual([]);
+    expect(JSON.stringify(prompts[1].prompt)).toContain("NOT_PREVIEWED");
+  });
+
+  it("speaks Hinglish to someone who writes it, also without the model", async () => {
+    const user = await makeUser();
+    const [dish] = await openMenu();
+    const { model, prompts } = scripted([
+      { tool: "add_to_cart", args: { dish_id: dish.id } },
+      { tool: "preview_order" },
+    ]);
+    const { send } = chat(user);
+    expect(textOf(await send("bhai kuch accha mangwa do", model))).toContain("Order kar doon?");
+    expect(JSON.stringify(prompts[0].prompt[0])).toContain("Answer in: Hinglish");
+    expect(textOf(await send("haan"))).toContain("Order ho gaya!");
   });
 
   it("hands refusals back to the model as readable errors", async () => {
