@@ -8,17 +8,17 @@
  */
 import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import type { TurnStats } from "@/genie/types";
+import type { GenieMessage, TurnStats } from "@/genie/types";
 import { newChat, transcript } from "../genie-client";
 import { cases, type Case } from "./cases";
-import { judge, nextMessage, type Exchange, type Verdict } from "./judge";
+import { judge, nextMessage, textOf, type Exchange, type Verdict } from "./judge";
 import { report } from "./report";
 
 export interface Result extends Verdict {
   id: string;
   text: string;
   own: boolean;
-  /** The model could not be reached, so this says nothing about Genie. */
+  /** Genie, its model or the network could not be reached twice in a row, so this says nothing about Genie. */
   unavailable: boolean;
   replies: TurnStats[];
 }
@@ -43,36 +43,56 @@ async function waitForQuota(): Promise<void> {
   for (let i = 0; i < TYPICAL_CALLS; i++) recentCalls.push(Date.now());
 }
 
-async function converse(test: Case): Promise<Exchange[]> {
-  const chat = await newChat(base.replace(/\/$/, ""), test.profile);
+interface Conversation {
+  exchanges: Exchange[];
+  /** What went wrong when Genie, its model or the network could not be reached. */
+  broken: string | null;
+}
+
+async function converse(test: Case): Promise<Conversation> {
   const exchanges: Exchange[] = [];
+  let chat: Awaited<ReturnType<typeof newChat>>;
+  try {
+    chat = await newChat(base.replace(/\/$/, ""), test.profile);
+  } catch (error) {
+    return { exchanges, broken: String(error) };
+  }
   let user: string | null = test.text;
   while (user !== null && exchanges.length < MAX_REPLIES) {
     // A yes is handled by code and costs no model call.
     if (user !== "yes") await waitForQuota();
-    const reply = await chat.send(user);
+    let reply: GenieMessage;
+    try {
+      reply = await chat.send(user);
+    } catch (error) {
+      return { exchanges, broken: String(error) };
+    }
     const extraCalls = (reply.metadata?.modelCalls ?? 0) - TYPICAL_CALLS;
     for (let i = 0; i < extraCalls; i++) recentCalls.push(Date.now());
     exchanges.push({ user, reply });
-    if (reply.metadata?.failed) break;
+    // A reply without its stats was cut off, for example by a lost connection.
+    if (!reply.metadata || reply.metadata.failed) return { exchanges, broken: textOf(reply) };
     user = nextMessage(test, exchanges);
   }
-  return exchanges;
+  return { exchanges, broken: null };
 }
 
 async function runCase(test: Case, own: boolean) {
-  let exchanges = await converse(test);
-  const failed = () => exchanges.some(({ reply }) => reply.metadata?.failed);
-  if (failed()) {
+  let { exchanges, broken } = await converse(test);
+  if (broken !== null) {
     await sleep(60_000);
-    exchanges = await converse(test);
+    ({ exchanges, broken } = await converse(test));
   }
+  const verdict: Verdict =
+    broken === null
+      ? judge(test, exchanges)
+      : { passed: false, reason: `not scored: ${broken}`, violations: [] };
   const result: Result = {
     id: test.id,
     text: test.text,
     own,
-    unavailable: failed(),
-    ...judge(test, exchanges),
+    unavailable: broken !== null,
+    ...verdict,
     replies: exchanges.flatMap(({ reply }) => reply.metadata ?? []),
   };
   const mark = result.unavailable ? "----" : result.passed ? "pass" : "FAIL";

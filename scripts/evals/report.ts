@@ -59,7 +59,7 @@ export function report({ date, commit, base, results }: Run): string {
     `| Tokens per conversation, in / out | ${Math.round(sum(fromModel.map((reply) => reply.inputTokens)) / Math.max(1, ran.length))} / ${Math.round(sum(fromModel.map((reply) => reply.outputTokens)) / Math.max(1, ran.length))} |`,
     `| Cost per conversation at paid prices | $${(dollars / Math.max(1, ran.length)).toFixed(4)} |`,
     `| Replies by model | ${[...models].map(([model, used]) => `${model}: ${used.length}`).join(", ")} |`,
-    `| Not scored, because the model was unavailable | ${results.length - ran.length} |`,
+    `| Not scored, because the model or network was down | ${results.length - ran.length} |`,
     "",
     "## Failures",
     "",

@@ -13,7 +13,7 @@ import { withTurnToken } from "@/commerce/tokens";
 import type { orderResult, placeResult, previewResult } from "@/mcp/schemas";
 import { isPlainYes } from "./consent";
 import { instructionsFor } from "./instructions";
-import { genieModel } from "./model";
+import { genieModel, thinkingLevel } from "./model";
 import { beginTurn, savePending, saveReply } from "./store";
 import {
   isToolError,
@@ -224,7 +224,7 @@ export async function runTurn({
       tools: tools.forModel,
       stopWhen: [isStepCount(MAX_STEPS), () => previewed],
       maxRetries: 1,
-      providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
+      providerOptions: { google: { thinkingConfig: { thinkingLevel: thinkingLevel() } } },
       onError: ({ error }) => console.error("Model call failed:", String(error)),
     });
     let spoke = false;

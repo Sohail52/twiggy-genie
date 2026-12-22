@@ -47,3 +47,10 @@ export function genieModel(onUse: (modelId: string) => void): LanguageModelV4 {
     onUse,
   );
 }
+
+const LEVELS = ["minimal", "low", "medium", "high"] as const;
+
+/** More thinking is slower and costs more. The rules are in code, so little is needed. */
+export function thinkingLevel(): (typeof LEVELS)[number] {
+  return LEVELS.find((level) => level === process.env.LLM_THINKING_LEVEL) ?? "low";
+}
