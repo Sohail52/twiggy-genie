@@ -1,0 +1,88 @@
+import { createMCPClient } from "@ai-sdk/mcp";
+import { dynamicTool, type ToolSet } from "ai";
+
+export interface ToolError {
+  error: { code: string; message: string };
+}
+export type ToolOutput<T = Record<string, unknown>> = T | ToolError;
+
+export const isToolError = (output: unknown): output is ToolError =>
+  typeof output === "object" && output !== null && "error" in output;
+
+/** The plain data inside an MCP result: the answer, or `{ error }`. */
+function unwrap(result: unknown): ToolOutput {
+  const { structuredContent, content } = result as {
+    structuredContent?: Record<string, unknown>;
+    content?: { type: string; text?: string }[];
+  };
+  if (structuredContent) return structuredContent;
+  const text = content?.find((part) => part.type === "text")?.text ?? "";
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (isToolError(parsed)) return parsed;
+  } catch {
+    // Not our own error format: the MCP library refused the arguments.
+  }
+  return { error: { code: "INVALID_INPUT", message: text || "The tool gave no answer." } };
+}
+
+/** Confirmation ids stay on the server: neither the model nor the browser gets one. */
+export function withoutIds(output: ToolOutput): ToolOutput {
+  return JSON.parse(
+    JSON.stringify(output, (key, value) => (key === "confirmation_id" ? undefined : value)),
+  );
+}
+
+export interface TwiggyTools {
+  call(name: string, args: Record<string, unknown>): Promise<ToolOutput>;
+  /** The tools the model may use. */
+  forModel: ToolSet;
+}
+
+/** Connects to our MCP server exactly as an outside assistant would. */
+export async function withTwiggyTools<T>(
+  options: { url: string; token: string; fetch?: typeof fetch },
+  onOutput: (name: string, output: ToolOutput) => void,
+  run: (tools: TwiggyTools) => Promise<T>,
+): Promise<T> {
+  const client = await createMCPClient({
+    transport: {
+      type: "http",
+      url: options.url,
+      headers: { authorization: `Bearer ${options.token}` },
+      redirect: "error",
+      fetch: options.fetch,
+    },
+  });
+  try {
+    const tools = await client.tools();
+    // Models may ask for several tools at once. Running them one by one, in the
+    // order asked, means "add, then preview" can never preview the old cart.
+    let last: Promise<unknown> = Promise.resolve();
+    const call = (name: string, args: unknown) => {
+      const next = last.then(async () => {
+        const output = unwrap(
+          await tools[name].execute!(args, { toolCallId: name, messages: [], context: {} }),
+        );
+        onOutput(name, output);
+        return output;
+      });
+      last = next.catch(() => {});
+      return next;
+    };
+    const forModel: ToolSet = {};
+    for (const [name, { description, inputSchema }] of Object.entries(tools)) {
+      // The model cannot place orders because it never gets the tool. Only
+      // chat.ts calls it, after the user's own yes.
+      if (name === "place_order") continue;
+      forModel[name] = dynamicTool({
+        description,
+        inputSchema,
+        execute: async (args) => withoutIds(await call(name, args)),
+      });
+    }
+    return await run({ call, forModel });
+  } finally {
+    await client.close();
+  }
+}

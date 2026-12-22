@@ -24,7 +24,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             {userId ? (
               <>
-                <Link href="/">Browse</Link>
+                <Link href="/">Genie</Link>
+                <Link href="/browse">Browse</Link>
                 <Link href="/orders">Orders</Link>
                 <Link href="/connect">Connect</Link>
                 <Link href="/profile">Profile</Link>

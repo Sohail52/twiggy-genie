@@ -16,12 +16,17 @@ export const USER_TOKEN_HOURS = 90 * 24;
 export const tokenInput = z.object({ name: z.string().trim().min(1).max(60) });
 
 /** The token itself is returned here and never again. */
-export async function createApiToken(userId: string, name: string, hours: number) {
+export async function createApiToken(
+  userId: string,
+  name: string,
+  hours: number,
+  { internal = false } = {},
+) {
   const token = `twg_${newToken()}`;
   const expiresAt = new Date(Date.now() + hours * HOUR_MS);
   await getDb()
     .insert(apiTokens)
-    .values({ userId, name, tokenHash: hashToken(token), expiresAt });
+    .values({ userId, name, tokenHash: hashToken(token), expiresAt, internal });
   return { token, expiresAt };
 }
 
@@ -42,7 +47,13 @@ export async function listApiTokens(userId: string) {
       expiresAt: apiTokens.expiresAt,
     })
     .from(apiTokens)
-    .where(and(eq(apiTokens.userId, userId), gt(apiTokens.expiresAt, new Date())))
+    .where(
+      and(
+        eq(apiTokens.userId, userId),
+        eq(apiTokens.internal, false),
+        gt(apiTokens.expiresAt, new Date()),
+      ),
+    )
     .orderBy(desc(apiTokens.createdAt));
 }
 export type ApiTokenInfo = Awaited<ReturnType<typeof listApiTokens>>[number];
@@ -56,4 +67,30 @@ export async function revokeApiToken(userId: string, id: string): Promise<void> 
         .returning({ id: apiTokens.id })
     : [];
   if (removed.length === 0) throw new CommerceError("NOT_FOUND", "Token not found.");
+}
+
+const TURN_TOKEN_HOURS = 10 / 60;
+
+/**
+ * Lends Genie a token for one chat turn. Genie then goes through the same
+ * bearer check as any outside assistant, and the token dies with the turn.
+ */
+export async function withTurnToken<T>(
+  userId: string,
+  run: (token: string) => Promise<T>,
+): Promise<T> {
+  const { token } = await createApiToken(userId, "Genie", TURN_TOKEN_HOURS, { internal: true });
+  try {
+    return await run(token);
+  } finally {
+    await getDb()
+      .delete(apiTokens)
+      .where(eq(apiTokens.tokenHash, hashToken(token)));
+  }
+}
+
+/** The user behind an `Authorization: Bearer` header, if it holds a live token. */
+export async function userIdForBearer(request: Request): Promise<string | null> {
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
+  return token ? userIdForApiToken(token) : null;
 }

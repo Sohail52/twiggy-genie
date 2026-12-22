@@ -1,31 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { OrderView } from "@/commerce/orders";
 import { callApi } from "@/lib/client";
 import { rupees, STATUS_LABEL, timeOfDay } from "@/lib/format";
 import { ErrorText } from "./error-text";
 import { useAction } from "./use-action";
+import { isFinished, useOrder } from "./use-order";
 
 const STEPS = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"] as const;
-const REFRESH_MS = 5000;
 
-export function OrderTracker({ initial }: { initial: OrderView }) {
-  const [order, setOrder] = useState(initial);
+interface Props {
+  orderId: string;
+  /** Left out in the chat, where the first update brings the order. */
+  initial?: OrderView;
+}
+
+export function OrderTracker({ orderId, initial }: Props) {
+  const [order, setOrder] = useOrder(orderId, initial);
   const { busy, error, run } = useAction();
-  const finished = order.status === "DELIVERED" || order.status === "CANCELLED";
-
-  useEffect(() => {
-    if (finished) return;
-    const timer = setInterval(() => {
-      // A missed refresh is harmless: the next one catches up.
-      callApi<OrderView>("GET", `/api/orders/${order.id}`).then(setOrder, () => {});
-    }, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [finished, order.id]);
+  if (!order) return <p className="card text-muted">Loading your order…</p>;
+  const finished = isFinished(order);
 
   const cancel = () =>
-    run(async () => setOrder(await callApi<OrderView>("POST", `/api/orders/${order.id}/cancel`)));
+    run(async () => setOrder(await callApi<OrderView>("POST", `/api/orders/${orderId}/cancel`)));
 
   const reachedAt = new Map(order.history.map((event) => [event.status, event.at]));
   const steps =

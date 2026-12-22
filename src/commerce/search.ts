@@ -29,17 +29,19 @@ export const searchInput = z.object({
 });
 export type SearchInput = z.input<typeof searchInput>;
 
-/**
- * Splits a query into words that must all appear in the dish name, restaurant
- * name or cuisine. A plural "s" is dropped so "biryanis" finds "Biryani".
- */
-function queryFilters(query: string): (SQL | undefined)[] {
-  const words = query
+/** The words of a query. A plural "s" is dropped so "biryanis" finds "Biryani". */
+function queryWords(query: string): string[] {
+  return query
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word));
+}
+
+/** Every word must appear in the dish name, restaurant name or cuisine. */
+function queryFilters(words: string[]): (SQL | undefined)[] {
   return words.map((word) => {
-    const pattern = `%${word.length > 3 ? word.replace(/s$/, "") : word}%`;
+    const pattern = `%${word}%`;
     return or(
       ilike(dishes.name, pattern),
       ilike(restaurants.name, pattern),
@@ -102,7 +104,8 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   if (input.maxPrice !== undefined) filters.push(lte(dishes.price, input.maxPrice));
   if (input.minSpice !== undefined) filters.push(gte(dishes.spiceLevel, input.minSpice));
   if (input.maxSpice !== undefined) filters.push(lte(dishes.spiceLevel, input.maxSpice));
-  if (input.query) filters.push(...queryFilters(input.query));
+  const words = queryWords(input.query ?? "");
+  filters.push(...queryFilters(words));
 
   const rows = await getDb()
     .select({ restaurant: safeRestaurantColumns, dish: dishes })
@@ -135,14 +138,18 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     found.set(restaurant.id, entry);
   }
 
-  const compare = COMPARE[input.sort];
+  // A salad at "Biryani Hub" matches "biryani", but real biryanis come first.
+  const wordsInName = ({ name }: DishView) =>
+    words.filter((word) => name.toLowerCase().includes(word)).length;
+  const compare = (a: DishView, b: DishView) =>
+    wordsInName(b) - wordsInName(a) || COMPARE[input.sort](a, b);
   const results = [...found.values()].map(({ restaurant, dishes: matches }) => ({
     ...restaurantView(restaurant),
     matchingDishes: matches.length,
     dishes: matches.sort(compare).slice(0, input.dishesPerRestaurant),
   }));
-  results.sort((a, b) =>
-    input.sort === "rating" ? b.rating - a.rating : compare(a.dishes[0], b.dishes[0]),
+  results.sort(({ rating: ratingA, dishes: [a] }, { rating: ratingB, dishes: [b] }) =>
+    input.sort === "rating" ? wordsInName(b) - wordsInName(a) || ratingB - ratingA : compare(a, b),
   );
 
   return {

@@ -1,5 +1,5 @@
 import { createMcpHandler } from "mcp-handler";
-import { userIdForApiToken } from "@/commerce/tokens";
+import { userIdForBearer } from "@/commerce/tokens";
 import { INSTRUCTIONS, registerTools } from "@/mcp/tools";
 
 // Browser-based MCP clients call from other origins. That is safe here because
@@ -19,8 +19,7 @@ function withCors(response: Response): Response {
 }
 
 async function handle(request: Request): Promise<Response> {
-  const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-  const userId = token ? await userIdForApiToken(token) : null;
+  const userId = await userIdForBearer(request);
   if (!userId) {
     return withCors(
       Response.json(

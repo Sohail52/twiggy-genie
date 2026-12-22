@@ -56,6 +56,17 @@ describe("search filters", () => {
     }
   });
 
+  it("lists dishes with the word in their name before other dishes of a matching restaurant", async () => {
+    const user = await makeUser({ city: "Hyderabad" });
+    const { restaurants: found } = await searchRestaurants(user, { ...ALL, query: "biryani" });
+    expect(found.some((restaurant) => /biryani/i.test(restaurant.name))).toBe(true);
+    const isBiryani = found.map(({ dishes }) => dishes.map(({ name }) => /biryani/i.test(name)));
+    expect(isBiryani[0][0]).toBe(true);
+    for (const flags of [...isBiryani, isBiryani.map(([first]) => first)]) {
+      expect(flags).toEqual([...flags].sort((a, b) => Number(b) - Number(a)));
+    }
+  });
+
   it("matches every word of a query, including plurals", async () => {
     const user = await makeUser({ city: "Mumbai" });
     const result = await searchRestaurants(user, { ...ALL, query: "chicken biryanis" });

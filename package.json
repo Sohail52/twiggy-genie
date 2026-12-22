@@ -16,10 +16,16 @@
     "db:seed": "tsx scripts/seed.ts",
     "vercel-build": "npm run db:migrate && npm run db:seed && next build",
     "smoke": "tsx scripts/smoke.ts",
-    "contract": "tsx scripts/contract.ts"
+    "contract": "tsx scripts/contract.ts",
+    "talk": "tsx scripts/talk.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/mcp": "^2.0.121",
+    "@ai-sdk/provider": "^4.0.43",
+    "@ai-sdk/react": "^4.0.213",
     "@modelcontextprotocol/server": "^2.6.0",
+    "ai": "^7.1.17",
     "drizzle-orm": "^0.45.4",
     "mcp-handler": "^2.6.0",
     "next": "16.5.3",

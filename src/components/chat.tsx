@@ -1,0 +1,230 @@
+"use client";
+
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { GenieMessage } from "@/genie/types";
+import { ErrorText } from "./error-text";
+import { OrderPreview } from "./order-preview";
+import { OrderTracker } from "./order-tracker";
+import { ToolTrace } from "./tool-trace";
+
+const transport = new DefaultChatTransport<GenieMessage>({
+  api: "/api/chat",
+  // The server keeps the history, so only the new message is sent.
+  prepareSendMessagesRequest: ({ id, messages }) => ({
+    body: {
+      conversationId: id,
+      message: messages
+        .at(-1)!
+        .parts.map((part) => (part.type === "text" ? part.text : ""))
+        .join(""),
+    },
+  }),
+});
+
+/** The transport reports a refusal as the raw response body. */
+function errorText(error: Error): string {
+  try {
+    return JSON.parse(error.message).error.message;
+  } catch {
+    return "Genie could not be reached. Check your connection and try again.";
+  }
+}
+
+const isDone = (part: GenieMessage["parts"][number]) =>
+  part.type === "dynamic-tool" && part.state === "output-available";
+
+interface Props {
+  conversationId: string;
+  initialMessages: GenieMessage[];
+  suggestions: string[];
+}
+
+export function Chat({ conversationId, initialMessages, ...rest }: Props) {
+  // Kept in state because the page reloads its data while a chat is open.
+  const [chat, setChat] = useState({ id: conversationId, messages: initialMessages });
+  return (
+    <Conversation
+      key={chat.id}
+      conversationId={chat.id}
+      initialMessages={chat.messages}
+      onNew={() => setChat({ id: crypto.randomUUID(), messages: [] })}
+      {...rest}
+    />
+  );
+}
+
+function Conversation({
+  conversationId,
+  initialMessages,
+  suggestions,
+  onNew,
+}: Props & { onNew: () => void }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const { messages, sendMessage, status, error, clearError } = useChat<GenieMessage>({
+    id: conversationId,
+    messages: initialMessages,
+    transport,
+  });
+  const busy = status === "submitted" || status === "streaming";
+
+  // Every finished tool call may have changed the cart, so load it again.
+  const finishedCalls = messages.reduce((sum, { parts }) => sum + parts.filter(isDone).length, 0);
+  const seenCalls = useRef(finishedCalls);
+  useEffect(() => {
+    if (finishedCalls === seenCalls.current) return;
+    seenCalls.current = finishedCalls;
+    router.refresh();
+  }, [finishedCalls, router]);
+
+  // Follow new content, including cards that grow later, unless the user has scrolled up.
+  const atEnd = useRef(true);
+  useEffect(() => {
+    const box = log.current!;
+    const observer = new ResizeObserver(() => {
+      if (atEnd.current) box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(box.firstElementChild!);
+    return () => observer.disconnect();
+  }, []);
+
+  function send(message: string) {
+    if (busy || !message.trim()) return;
+    clearError();
+    atEnd.current = true;
+    void sendMessage({ text: message.trim() });
+    setText("");
+  }
+
+  // One live tracker for each order: the newest mention wins.
+  const trackerAt = new Map<string, string>();
+  for (const message of messages) {
+    message.parts.forEach((part, index) => {
+      if (part.type === "data-order") trackerAt.set(part.data.orderId, `${message.id}-${index}`);
+    });
+  }
+
+  function renderPart(message: GenieMessage, part: GenieMessage["parts"][number], index: number) {
+    const key = `${message.id}-${index}`;
+    switch (part.type) {
+      case "text":
+        return (
+          <p key={key} className="break-words whitespace-pre-line">
+            {part.text}
+          </p>
+        );
+      case "dynamic-tool":
+        return <ToolTrace key={key} part={part} />;
+      case "data-preview": {
+        const waiting = !busy && message === messages.at(-1);
+        return (
+          <OrderPreview
+            key={key}
+            preview={part.data}
+            onAnswer={
+              waiting
+                ? (answer) => (answer === "yes" ? send("Yes") : input.current?.focus())
+                : undefined
+            }
+          />
+        );
+      }
+      case "data-order":
+        return trackerAt.get(part.data.orderId) === key ? (
+          <OrderTracker key={key} orderId={part.data.orderId} />
+        ) : null;
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <section
+      aria-label="Chat with Genie"
+      className="flex h-[calc(100dvh-7rem)] min-h-96 flex-col gap-3"
+    >
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Genie</h1>
+        {messages.length > 0 && (
+          <button onClick={onNew} disabled={busy} className="button-quiet">
+            New chat
+          </button>
+        )}
+      </div>
+      <div
+        ref={log}
+        role="log"
+        onScroll={({ currentTarget: box }) => {
+          atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+        }}
+        className="flex-1 overflow-y-auto pr-1"
+      >
+        <div className="space-y-4">
+          {messages.length === 0 && (
+            <div>
+              <p className="mb-3">
+                Tell me what you feel like eating. I check your diet and allergies, fill the cart,
+                and order only after you say yes.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    onClick={() => send(suggestion)}
+                    className="button-quiet text-left"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {messages.map((message) =>
+            message.role === "user" ? (
+              <div
+                key={message.id}
+                className="ml-auto w-fit max-w-[85%] rounded-lg bg-brand px-4 py-2 text-white"
+              >
+                {message.parts.map((part, index) => renderPart(message, part, index))}
+              </div>
+            ) : (
+              <div key={message.id} className="max-w-xl space-y-2">
+                {message.parts.map((part, index) => renderPart(message, part, index))}
+              </div>
+            ),
+          )}
+          {status === "submitted" && <p className="text-muted">Thinking…</p>}
+          <ErrorText>{error ? errorText(error) : null}</ErrorText>
+        </div>
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(text);
+        }}
+        className="flex items-end gap-2"
+      >
+        <label className="grow">
+          <span className="sr-only">Message to Genie</span>
+          <input
+            ref={input}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            maxLength={1000}
+            autoComplete="off"
+            placeholder="What do you feel like eating?"
+            className="field"
+          />
+        </label>
+        <button disabled={busy || !text.trim()} className="button">
+          Send
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, type Tx } from "@/db";
-import { confirmations, orderEvents, orderItems, orders } from "@/db/schema";
+import { confirmations, orderEvents, orderItems, orders, restaurants } from "@/db/schema";
 import { lockCart, readCart, resetCart, type CartView } from "./cart";
 import { CONFIRMATION_TTL_MINUTES, simulatorSpeed } from "./config";
 import { CommerceError } from "./errors";
@@ -214,7 +214,7 @@ async function orderView(tx: Tx, order: OrderRow) {
     .from(orderEvents)
     .where(eq(orderEvents.orderId, order.id))
     .orderBy(orderEvents.at, orderEvents.id);
-  const deliversAt = timeline(orderTimeline(order)).at(-1)!.at;
+  const steps = timeline(orderTimeline(order));
   return {
     id: order.id,
     status: order.status,
@@ -225,7 +225,11 @@ async function orderView(tx: Tx, order: OrderRow) {
     placedAt: order.placedAt,
     etaMinutes: order.snapshot.prepMinutes + order.snapshot.travelMinutes,
     /** Real clock time, after the simulator's speed-up. */
-    expectedDeliveryAt: order.status === "CANCELLED" ? null : deliversAt,
+    expectedDeliveryAt: order.status === "CANCELLED" ? null : steps.at(-1)!.at,
+    /** When the next status is due. Null once the order is finished. */
+    nextStepAt: FINISHED.includes(order.status)
+      ? null
+      : (steps[steps.findIndex((step) => step.status === order.status) + 1]?.at ?? null),
     canCancel: CANCELLABLE.includes(order.status),
     history,
   };
@@ -309,3 +313,41 @@ export async function listOrders(userId: string): Promise<OrderView[]> {
     return views;
   });
 }
+
+/**
+ * The baskets this user has ordered most, best first. This is what "my usual"
+ * means. Cancelled orders do not count.
+ */
+export async function usualOrders(userId: string) {
+  const rows = await getDb()
+    .select({
+      orderId: orders.id,
+      restaurant: restaurants.name,
+      city: restaurants.city,
+      dishId: orderItems.dishId,
+      name: orderItems.name,
+      quantity: orderItems.quantity,
+    })
+    .from(orders)
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
+    .where(and(eq(orders.userId, userId), ne(orders.status, "CANCELLED")))
+    .orderBy(desc(orders.placedAt), orderItems.dishId)
+    .limit(200);
+
+  const byOrder = Map.groupBy(rows, (row) => row.orderId);
+  const byBasket = Map.groupBy(byOrder.values(), (items) =>
+    items.map((item) => `${item.dishId}x${item.quantity}`).join(),
+  );
+  // Newest first already, and the sort keeps that order for baskets that tie.
+  return [...byBasket.values()]
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 3)
+    .map((sameOrders) => ({
+      times: sameOrders.length,
+      restaurant: sameOrders[0][0].restaurant,
+      city: sameOrders[0][0].city,
+      items: sameOrders[0].map(({ dishId, name, quantity }) => ({ dishId, name, quantity })),
+    }));
+}
+export type UsualOrder = Awaited<ReturnType<typeof usualOrders>>[number];

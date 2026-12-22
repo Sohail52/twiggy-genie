@@ -14,7 +14,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="mb-4 text-2xl font-bold">{order.restaurant.name}</h1>
-      <OrderTracker initial={order} />
+      <OrderTracker orderId={order.id} initial={order} />
     </div>
   );
 }

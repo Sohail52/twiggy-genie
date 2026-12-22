@@ -1,5 +1,6 @@
 import { z, ZodError } from "zod";
 import { CommerceError } from "@/commerce/errors";
+import { userIdForBearer } from "@/commerce/tokens";
 import { currentUserId } from "./session";
 
 function errorResponse(error: unknown): Response {
@@ -38,23 +39,34 @@ export function publicRoute<P = object>(run: (request: Request, params: P) => Pr
   return async (request: Request, context: Context<P>): Promise<Response> => {
     try {
       assertSameOrigin(request);
-      return Response.json((await run(request, await context.params)) ?? { ok: true });
+      const result = await run(request, await context.params);
+      return result instanceof Response ? result : Response.json(result ?? { ok: true });
     } catch (error) {
       return errorResponse(error);
     }
   };
 }
 
-/** Wraps a route that needs a login. The user id only ever comes from here. */
-export function userRoute<P = object>(
-  run: (userId: string, request: Request, params: P) => Promise<unknown>,
-) {
+type UserRun<P> = (userId: string, request: Request, params: P) => Promise<unknown>;
+
+function routeFor<P>(findUser: (request: Request) => Promise<string | null>, run: UserRun<P>) {
   return publicRoute<P>(async (request, params) => {
-    const userId = await currentUserId();
+    const userId = await findUser(request);
     if (!userId) throw new CommerceError("UNAUTHENTICATED", "Please log in.");
     return run(userId, request, params);
   });
 }
+
+/** Wraps a route that needs a login. The user id only ever comes from here. */
+export const userRoute = <P = object>(run: UserRun<P>) => routeFor(currentUserId, run);
+
+/** Also accepts a bearer token, so that scripts such as the evals can chat with Genie. */
+export const userOrTokenRoute = <P = object>(run: UserRun<P>) =>
+  routeFor(
+    (request) =>
+      request.headers.has("authorization") ? userIdForBearer(request) : currentUserId(),
+    run,
+  );
 
 export async function readJson<T extends z.ZodType>(
   request: Request,

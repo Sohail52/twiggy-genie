@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigserial,
   boolean,
   check,
   doublePrecision,
@@ -16,6 +17,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { Allergen, Diet, OrderStatus, VegType } from "@/commerce/types";
 import type { OrderSnapshot } from "@/commerce/types";
+import type { GenieMessage, PreviewCard } from "@/genie/types";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -73,6 +75,8 @@ export const apiTokens = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
     name: text("name").notNull(),
+    // Genie's own token for one chat turn. Not shown to the user.
+    internal: boolean("internal").notNull().default(false),
     createdAt: time("created_at").notNull().defaultNow(),
     expiresAt: time("expires_at").notNull(),
   },
@@ -240,4 +244,32 @@ export const orderEvents = pgTable(
     at: time("at").notNull(),
   },
   (t) => [uniqueIndex("order_events_once").on(t.orderId, t.status)],
+);
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: uuid("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The order the user has just been shown. Only their very next message can
+    // approve it. The model never sees this column.
+    pending: jsonb("pending").$type<PreviewCard>(),
+    updatedAt: time("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("conversations_user").on(t.userId, t.updatedAt)],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    content: jsonb("content").$type<GenieMessage>().notNull(),
+    createdAt: time("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("messages_conversation").on(t.conversationId, t.id)],
 );
