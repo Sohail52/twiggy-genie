@@ -34,6 +34,13 @@ const MAX_STEPS = 10;
 /** Older tool results are long and out of date, so the model only sees recent ones. */
 const REPLIES_WITH_TOOLS = 2;
 
+/** Sent to the model, never shown, when it talks about a dish but nothing came of it. */
+const NOTHING_HAPPENED =
+  "(Note from the app, not from the user: this reply ended without an order preview and without a " +
+  "question. If the user wants a dish ordered, call add_to_cart and preview_order now and do not " +
+  "repeat what you said. If something is missing, ask one short question. If the reply was already " +
+  "complete, answer with an empty message.)";
+
 export interface TurnOptions {
   userId: string;
   conversationId: string;
@@ -196,10 +203,14 @@ export async function runTurn({
   };
   let next: PreviewCard | null = null;
   let previewed = false;
+  /** A search found something or the cart changed, so an order is probably on its way. */
+  let ordering = false;
   const onOutput = (name: string, output: ToolOutput, ms: number) => {
     stats.toolCalls++;
     stats.toolMs += ms;
     if (isToolError(output)) return;
+    if (name === "add_to_cart") ordering = true;
+    if (name === "search_restaurants" && Number(output.total_restaurants) > 0) ordering = true;
     if (name === "preview_order") {
       const { confirmation_id: confirmationId, cart } = output as Preview;
       next = { confirmationId, cart };
@@ -213,47 +224,67 @@ export async function runTurn({
   instructions?.catch(() => {});
 
   async function askModel(writer: Writer, tools: TwiggyTools): Promise<void> {
-    const input = { instructions: (await instructions)!, messages: await modelHistory(history) };
+    const system = (await instructions)!;
+    let messages = await modelHistory(history);
+    let said = "";
     const askedAt = Date.now();
-    const result = streamText({
-      model: model ?? genieModel((modelId) => (stats.model = modelId)),
-      ...input,
-      tools: tools.forModel,
-      stopWhen: [isStepCount(MAX_STEPS), () => previewed],
-      maxRetries: 1,
-      providerOptions: { google: { thinkingConfig: { thinkingLevel: thinkingLevel() } } },
-      onError: ({ error }) => console.error("Model call failed:", String(error)),
-    });
-    let spoke = false;
-    for await (const chunk of toUIMessageStream<typeof tools.forModel, GenieMessage>({
-      stream: result.stream,
-      sendStart: false,
-      sendFinish: false,
-      sendReasoning: false,
-    })) {
-      if (chunk.type === "error") {
-        stats.failed = true;
-        continue;
+    const chosenModel = model ?? genieModel((modelId) => (stats.model = modelId));
+
+    /** One run of the loop. False when the model could not be reached. */
+    const run = async (): Promise<boolean> => {
+      const result = streamText({
+        model: chosenModel,
+        instructions: system,
+        messages,
+        tools: tools.forModel,
+        stopWhen: [isStepCount(MAX_STEPS - stats.modelCalls), () => previewed],
+        maxRetries: 1,
+        providerOptions: { google: { thinkingConfig: { thinkingLevel: thinkingLevel() } } },
+        onError: ({ error }) => console.error("Model call failed:", String(error)),
+      });
+      let failed = false;
+      for await (const chunk of toUIMessageStream<typeof tools.forModel, GenieMessage>({
+        stream: result.stream,
+        sendStart: false,
+        sendFinish: false,
+        sendReasoning: false,
+      })) {
+        if (chunk.type === "error") {
+          failed = true;
+          continue;
+        }
+        if (chunk.type === "text-delta") said += chunk.delta;
+        writer.write(chunk);
+        // "Where is my order?" brings back the live tracker.
+        if (chunk.type === "tool-output-available" && !isToolError(chunk.output)) {
+          const { order_id: orderId } = chunk.output as Partial<Order>;
+          if (orderId) writer.write({ type: "data-order", data: { orderId } });
+        }
       }
-      if (chunk.type === "text-delta" && chunk.delta.trim()) spoke = true;
-      writer.write(chunk);
-      // "Where is my order?" brings back the live tracker.
-      if (chunk.type === "tool-output-available" && !isToolError(chunk.output)) {
-        const { order_id: orderId } = chunk.output as Partial<Order>;
-        if (orderId) writer.write({ type: "data-order", data: { orderId } });
-      }
+      if (failed) return false;
+      stats.modelCalls += (await result.steps).length;
+      const usage = await result.usage;
+      stats.inputTokens += usage.inputTokens ?? 0;
+      stats.outputTokens += usage.outputTokens ?? 0;
+      messages = [...messages, ...(await result.responseMessages)];
+      return true;
+    };
+
+    let reached = await run();
+    // Small models sometimes say "I picked the dosa" and stop there. One reminder
+    // finishes the job. It is code that notices, so it does not depend on the prompt.
+    const unfinished = ordering && !previewed && !said.includes("?");
+    if (reached && unfinished && stats.modelCalls < MAX_STEPS) {
+      messages.push({ role: "user", content: NOTHING_HAPPENED });
+      // If only the reminder fails, what was already said still stands.
+      reached = (await run()) || said.trim() !== "";
     }
     // Tools run while the model's turn is over, so the rest was the model.
     stats.modelMs = Date.now() - askedAt - stats.toolMs;
-    if (stats.failed) {
+    if (!reached) {
+      stats.failed = true;
       say(writer, LINES[language].busy);
-      return;
-    }
-    stats.modelCalls = (await result.steps).length;
-    const usage = await result.usage;
-    stats.inputTokens = usage.inputTokens ?? 0;
-    stats.outputTokens = usage.outputTokens ?? 0;
-    if (!spoke && !previewed) {
+    } else if (!said.trim() && !previewed) {
       say(writer, "Sorry, I lost my way there. Could you say that in a different way?");
     }
   }

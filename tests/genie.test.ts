@@ -311,6 +311,32 @@ describe("the agent loop", () => {
     expect(JSON.stringify(prompts[1].prompt)).toContain("NOT_PREVIEWED");
   });
 
+  it("reminds a model that names a dish and stops there", async () => {
+    const user = await makeUser();
+    const [dish] = await openMenu();
+    const { model, prompts } = scripted(
+      [{ tool: "search_restaurants" }],
+      "I picked the dosa for you.",
+      [{ tool: "add_to_cart", args: { dish_id: dish.id } }, { tool: "preview_order" }],
+    );
+    const reply = await chat(user).send("order something good", model);
+    expect(dataOf(reply, "data-preview")).toHaveLength(1);
+    expect(JSON.stringify(prompts[2].prompt)).toContain("Note from the app");
+    expect(JSON.stringify(reply)).not.toContain("Note from the app");
+    expect(reply.metadata).toMatchObject({ modelCalls: 3, toolCalls: 3 });
+  });
+
+  it("does not remind a model that asked something, and only reminds once", async () => {
+    const user = await makeUser();
+    const search = [{ tool: "search_restaurants" }];
+    const asking = scripted(search, "Dosa or idli?");
+    await chat(user).send("order something good", asking.model);
+    expect(asking.prompts).toHaveLength(2);
+    const stubborn = scripted(search, "I picked the dosa.", "It is lovely.");
+    await chat(user).send("order something good", stubborn.model);
+    expect(stubborn.prompts).toHaveLength(3);
+  });
+
   it("speaks Hinglish to someone who writes it, also without the model", async () => {
     const user = await makeUser();
     const [dish] = await openMenu();
