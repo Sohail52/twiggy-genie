@@ -1,0 +1,8 @@
+node_modules
+.next
+drizzle
+data
+package-lock.json
+ASSIGNMENT.md
+IMPLEMENTATION_PLAN.md
+AGENTS.md
