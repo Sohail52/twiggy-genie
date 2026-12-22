@@ -9,6 +9,7 @@ import { ErrorText } from "./error-text";
 import { OrderPreview } from "./order-preview";
 import { OrderTracker } from "./order-tracker";
 import { ToolTrace } from "./tool-trace";
+import { speak, useVoice } from "./use-voice";
 
 const transport = new DefaultChatTransport<GenieMessage>({
   api: "/api/chat",
@@ -32,6 +33,9 @@ function errorText(error: Error): string {
     return "Genie could not be reached. Check your connection and try again.";
   }
 }
+
+const spokenText = ({ parts }: GenieMessage) =>
+  parts.map((part) => (part.type === "text" ? part.text : "")).join(" ");
 
 const isDone = (part: GenieMessage["parts"][number]) =>
   part.type === "dynamic-tool" && part.state === "output-available";
@@ -66,10 +70,15 @@ function Conversation({
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const spoken = useRef(false);
   const { messages, sendMessage, status, error, clearError } = useChat<GenieMessage>({
     id: conversationId,
     messages: initialMessages,
     transport,
+    // A spoken message gets a spoken answer. A typed one stays silent.
+    onFinish: ({ message }) => {
+      if (spoken.current) speak(spokenText(message));
+    },
   });
   const busy = status === "submitted" || status === "streaming";
 
@@ -84,6 +93,7 @@ function Conversation({
 
   // Follow new content, including cards that grow later, unless the user has scrolled up.
   const atEnd = useRef(true);
+  const lastTop = useRef(0);
   useEffect(() => {
     const box = log.current!;
     const observer = new ResizeObserver(() => {
@@ -93,13 +103,19 @@ function Conversation({
     return () => observer.disconnect();
   }, []);
 
-  function send(message: string) {
+  function send(message: string, bySpeech = false) {
     if (busy || !message.trim()) return;
+    spoken.current = bySpeech;
     clearError();
     atEnd.current = true;
     void sendMessage({ text: message.trim() });
     setText("");
   }
+
+  const voice = useVoice((heard, final) => {
+    if (final) send(heard, true);
+    else setText(heard);
+  });
 
   // One live tracker for each order: the newest mention wins.
   const trackerAt = new Map<string, string>();
@@ -160,7 +176,10 @@ function Conversation({
         ref={log}
         role="log"
         onScroll={({ currentTarget: box }) => {
-          atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+          // Content can grow before this event arrives, so only moving up counts as leaving.
+          if (box.scrollTop < lastTop.current) atEnd.current = false;
+          if (box.scrollHeight - box.scrollTop - box.clientHeight < 40) atEnd.current = true;
+          lastTop.current = box.scrollTop;
         }}
         className="flex-1 overflow-y-auto pr-1"
       >
@@ -199,7 +218,7 @@ function Conversation({
             ),
           )}
           {status === "submitted" && <p className="text-muted">Thinking…</p>}
-          <ErrorText>{error ? errorText(error) : null}</ErrorText>
+          <ErrorText>{error ? errorText(error) : voice.problem}</ErrorText>
         </div>
       </div>
       <form
@@ -221,6 +240,17 @@ function Conversation({
             className="field"
           />
         </label>
+        {voice.supported && (
+          <button
+            type="button"
+            onClick={voice.toggle}
+            disabled={busy}
+            aria-pressed={voice.listening}
+            className={voice.listening ? "button" : "button-quiet"}
+          >
+            {voice.listening ? "Listening…" : "Speak"}
+          </button>
+        )}
         <button disabled={busy || !text.trim()} className="button">
           Send
         </button>

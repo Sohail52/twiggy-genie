@@ -7,11 +7,18 @@ import { latestConversation } from "@/genie/store";
 import { rupees } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
-const SUGGESTIONS = [
-  "Something spicy under ₹400",
-  "Dinner in under 30 minutes",
-  "Kuch halka khana hai, jaldi",
-];
+/** Ideas that suit the time of day in India. */
+function suggestions(): string[] {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit" }).format(),
+  );
+  const always = ["Something spicy under ₹400", "Kuch halka khana hai, jaldi"];
+  if (hour >= 5 && hour < 11) return ["A quick South Indian breakfast", ...always];
+  if (hour >= 11 && hour < 16) return ["Lunch in under 30 minutes", ...always];
+  if (hour >= 16 && hour < 19) return ["An evening snack", ...always];
+  if (hour >= 19 && hour < 23) return ["Dinner in under 30 minutes", ...always];
+  return ["A late-night dessert", ...always];
+}
 
 export default async function GeniePage() {
   const userId = await requireUser();
@@ -20,6 +27,7 @@ export default async function GeniePage() {
     viewCart(userId),
     usualOrders(userId),
   ]);
+  const ideas = suggestions();
   const dishes = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -32,7 +40,7 @@ export default async function GeniePage() {
         <Chat
           conversationId={conversation?.id ?? randomUUID()}
           initialMessages={conversation?.messages ?? []}
-          suggestions={usual.length > 0 ? ["My usual", ...SUGGESTIONS] : SUGGESTIONS}
+          suggestions={usual.length > 0 ? ["My usual", ...ideas] : ideas}
         />
       </div>
       <div id="cart">
