@@ -17,7 +17,8 @@
     "vercel-build": "npm run db:migrate && npm run db:seed && next build",
     "smoke": "tsx scripts/smoke.ts",
     "contract": "tsx scripts/contract.ts",
-    "talk": "tsx scripts/talk.ts"
+    "talk": "tsx scripts/talk.ts",
+    "evals": "tsx scripts/evals/run.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.148",

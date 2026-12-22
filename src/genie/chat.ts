@@ -193,11 +193,15 @@ export async function runTurn({
     outputTokens: 0,
     toolCalls: 0,
     latencyMs: 0,
+    modelMs: 0,
+    toolMs: 0,
+    modelCalls: 0,
   };
   let next: PreviewCard | null = null;
   let previewed = false;
-  const onOutput = (name: string, output: ToolOutput) => {
+  const onOutput = (name: string, output: ToolOutput, ms: number) => {
     stats.toolCalls++;
+    stats.toolMs += ms;
     if (isToolError(output)) return;
     if (name === "preview_order") {
       const { confirmation_id: confirmationId, cart } = output as Preview;
@@ -212,10 +216,11 @@ export async function runTurn({
   instructions?.catch(() => {});
 
   async function askModel(writer: Writer, tools: TwiggyTools): Promise<void> {
+    const input = { instructions: (await instructions)!, messages: await modelHistory(history) };
+    const askedAt = Date.now();
     const result = streamText({
       model: model ?? genieModel((modelId) => (stats.model = modelId)),
-      instructions: (await instructions)!,
-      messages: await modelHistory(history),
+      ...input,
       tools: tools.forModel,
       stopWhen: [isStepCount(MAX_STEPS), () => previewed],
       maxRetries: 1,
@@ -241,10 +246,13 @@ export async function runTurn({
         if (orderId) writer.write({ type: "data-order", data: { orderId } });
       }
     }
+    // Tools run while the model's turn is over, so the rest was the model.
+    stats.modelMs = Date.now() - askedAt - stats.toolMs;
     if (stats.failed) {
       say(writer, BUSY);
       return;
     }
+    stats.modelCalls = (await result.steps).length;
     const usage = await result.usage;
     stats.inputTokens = usage.inputTokens ?? 0;
     stats.outputTokens = usage.outputTokens ?? 0;

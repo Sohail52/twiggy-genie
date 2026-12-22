@@ -48,7 +48,7 @@ let knownTools: Awaited<ReturnType<MCPClient["listTools"]>> | undefined;
 /** Connects to our MCP server exactly as an outside assistant would. */
 export async function withTwiggyTools<T>(
   options: { url: string; token: string; fetch?: typeof fetch },
-  onOutput: (name: string, output: ToolOutput) => void,
+  onOutput: (name: string, output: ToolOutput, ms: number) => void,
   run: (tools: TwiggyTools) => Promise<T>,
 ): Promise<T> {
   const client = await createMCPClient({
@@ -68,10 +68,11 @@ export async function withTwiggyTools<T>(
     let last: Promise<unknown> = Promise.resolve();
     const call = (name: string, args: unknown) => {
       const next = last.then(async () => {
+        const startedAt = Date.now();
         const output = unwrap(
           await tools[name].execute!(args, { toolCallId: name, messages: [], context: {} }),
         );
-        onOutput(name, output);
+        onOutput(name, output, Date.now() - startedAt);
         return output;
       });
       last = next.catch(() => {});

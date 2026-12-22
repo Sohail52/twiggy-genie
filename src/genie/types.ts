@@ -23,7 +23,11 @@ export interface TurnStats {
   inputTokens: number;
   outputTokens: number;
   toolCalls: number;
+  /** The whole reply, and how much of it was spent waiting for the model and for the tools. */
   latencyMs: number;
+  modelMs: number;
+  toolMs: number;
+  modelCalls: number;
   /** True when the model could not be reached. */
   failed?: boolean;
 }

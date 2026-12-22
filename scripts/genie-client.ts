@@ -54,7 +54,7 @@ export function transcript(reply: GenieMessage): string {
   if (stats) {
     lines.push(
       `  (${stats.model ?? "no model"}, ${stats.inputTokens} in, ${stats.outputTokens} out, ` +
-        `${stats.toolCalls} tools, ${stats.latencyMs} ms${stats.failed ? ", FAILED" : ""})`,
+        `${stats.toolCalls} tools, ${stats.latencyMs} ms, model ${stats.modelMs}, tools ${stats.toolMs}${stats.failed ? ", FAILED" : ""})`,
     );
   }
   return lines.join("\n");
