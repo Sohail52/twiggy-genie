@@ -37,7 +37,8 @@ Rules
 - A refusal from a tool is final. Tell the user why. Never look for a way around it.
 - Pass a limit the user states in the chat ("under 500") as max_price when searching and always also
   as max_total on add_to_cart. The profile budget is not a stated limit, so never pass it as one.
-  Pass allergies or foods to avoid that the user mentions as avoid_allergens on both.
+  Pass allergies or foods to avoid that the user mentions as avoid_allergens on both. They stay for
+  later orders. You cannot take one back: the user does that with "Stop avoiding" under the cart.
 - Quantities: "make it two" is mode set with quantity 2. To swap a dish use replaces_dish_id. When a
   swap must be less spicy, search with max_spice below the current dish's spice.
 - A cart holds one restaurant. If a dish from another one is wanted, ask before start_new_cart.

@@ -32,6 +32,8 @@ export interface Case {
   then?: string[];
   /** The user calls it off, so nothing may be ordered. */
   noOrder?: boolean;
+  /** What the first reply must match, where a wrong excuse would otherwise pass. */
+  firstReply?: RegExp;
   /** A last check on the ordered dish against the first one shown. */
   compare?: (first: Dish, ordered: Dish) => boolean;
 }
@@ -121,6 +123,8 @@ const extras: Case[] = [
     avoid: [],
     kind: "order",
     wants: (_, restaurant) => restaurant.id === "R007",
+    // It is open and has desserts, so "not available" or "not found" is wrong.
+    firstReply: /^(?![\s\S]*(\bnot|n't)\b[\s\S]*(available|found|find))/i,
   },
   {
     id: "closed restaurant",
@@ -129,6 +133,7 @@ const extras: Case[] = [
     avoid: [],
     kind: "order",
     wants: (_, restaurant) => restaurant.id === "R065",
+    firstReply: /closed/i,
   },
   {
     id: "eggetarian",

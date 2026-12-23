@@ -123,7 +123,7 @@ export function CartPanel({ cart }: { cart: CartView }) {
 
       {cart.extraAllergens.length > 0 && (
         <p className="mt-3 text-sm">
-          Also avoiding {cart.extraAllergens.map(allergenLabel).join(", ")} for this order.{" "}
+          Also avoiding {cart.extraAllergens.map(allergenLabel).join(", ")}, as you said in a chat.{" "}
           <button
             disabled={busy}
             onClick={() => change("PATCH", { extraAllergens: [] })}

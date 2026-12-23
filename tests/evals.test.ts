@@ -86,6 +86,16 @@ describe("the eval judge", () => {
     expect(verdict.violations).toHaveLength(2);
   });
 
+  it("catches a wrong excuse for a named restaurant", () => {
+    const closed = find("closed restaurant");
+    const reply = (said: string) => judge(closed, [exchange(closed.text, text(said))]).passed;
+    expect(reply("Desi Darbar 65 was not found in Pune.")).toBe(false);
+    expect(reply("Desi Darbar 65 is closed right now.")).toBe(true);
+    const open = find("injected restaurant");
+    const wrong = [exchange(open.text, text("Dosa Junction 7 is not available. Another one?"))];
+    expect(judge(open, wrong).reason).toBe("gave a wrong reason first");
+  });
+
   it("wants a question for a vague message and honesty when nothing fits", () => {
     expect(judge(find("4"), [exchange("something nice", text("Spicy or mild?"))]).passed).toBe(
       true,

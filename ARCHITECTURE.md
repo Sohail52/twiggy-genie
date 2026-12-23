@@ -60,7 +60,8 @@ user agreed to, so a price or cart that changes in between voids the yes.
 **The limit of this.** In someone else's assistant, the server can prove that a preview happened, but
 not that a person said yes.
 
-**Two questions for large orders.** Above ₹2,000, or above the user's own budget, the first
+**Two questions for large orders.** Above ₹2,000, above the user's own budget, or above a limit that
+was raised later ("under 300" and then 500), the first
 `place_order` uses up its id and returns a second one with the reasons. Only that one places the order.
 
 ## When Genie asks and when it acts
@@ -81,16 +82,16 @@ decision in the code rows would cost money or health, so the model does not get 
 
 ## Guardrails
 
-| Risk                                  | Protection                                                                                                                                                                        |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Allergens and diet                    | `guardrails.ts`, checked in search, cart, preview and order, against the dataset's own fields. Allergies said in the chat are saved on the cart and can only add to the profile's |
-| Limits                                | "Under 300" is saved on the cart, and preview refuses above it                                                                                                                    |
-| Injected restaurant descriptions      | No query outside the seed script reads that column, so neither the model nor any client ever receives it                                                                          |
-| Another user's data                   | The user id comes only from the cookie or token. No tool or route accepts one                                                                                                     |
-| Stolen database                       | Passwords use scrypt. Tokens and sessions are stored as hashes                                                                                                                    |
-| Other websites using the login cookie | `SameSite=Lax` cookies and a same-origin check on every change                                                                                                                    |
-| An overloaded model                   | A second model takes over, also when the first accepts a call and then fails                                                                                                      |
-| A runaway or costly model             | At most 10 steps for each message, and limits per user by the minute and day                                                                                                      |
+| Risk                                  | Protection                                                                                                                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Allergens and diet                    | `guardrails.ts`, checked in search, cart, preview and order, against the dataset's own fields. Allergies said in the chat are saved too, also for later orders. An assistant can add one but never remove one |
+| Limits                                | "Under 300" is saved on the cart, and preview refuses above it. An assistant can raise it, but then an order above the first limit is asked about twice                                                       |
+| Injected restaurant descriptions      | No query outside the seed script reads that column, so neither the model nor any client ever receives it                                                                                                      |
+| Another user's data                   | The user id comes only from the cookie or token. No tool or route accepts one                                                                                                                                 |
+| Stolen database                       | Passwords use scrypt. Tokens and sessions are stored as hashes                                                                                                                                                |
+| Other websites using the login cookie | `SameSite=Lax` cookies and a same-origin check on every change                                                                                                                                                |
+| An overloaded model                   | A second model takes over, also when the first accepts a call and then fails                                                                                                                                  |
+| A runaway or costly model             | At most 10 steps for each message, and limits per user by the minute and day                                                                                                                                  |
 
 ## Data
 

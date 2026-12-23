@@ -103,6 +103,7 @@ function check(test: Case, exchanges: Exchange[]): { passed: boolean; reason: st
   const order = events.findLast(({ name, output }) => name === "place_order" && output.placed)
     ?.output.order as CartOut | undefined;
 
+  if (test.firstReply && !test.firstReply.test(said)) return no("gave a wrong reason first");
   if (test.kind === "clarify") {
     if (events.some(({ name }) => name === "add_to_cart")) return no("acted instead of asking");
     return said.includes("?") ? yes("asked first") : no("neither asked nor acted");

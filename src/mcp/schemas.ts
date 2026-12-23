@@ -67,7 +67,10 @@ export const addArgs = z.object({
     .int()
     .positive()
     .optional()
-    .describe("Limit the user stated for the whole order, in rupees. The order cannot exceed it"),
+    .describe(
+      "Limit the user stated for the whole order, in rupees. The order cannot exceed it. After a " +
+        "raise, an order above the first limit is asked about twice",
+    ),
   avoid_allergens: allergenWords.optional(),
 });
 

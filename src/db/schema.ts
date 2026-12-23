@@ -140,13 +140,16 @@ export const carts = pgTable("carts", {
   restaurantId: text("restaurant_id").references(() => restaurants.id),
   // Goes up on every change. A confirmation is only good for one version.
   version: integer("version").notNull().default(0),
-  // Restrictions stated for this order. They add to the profile's.
+  // Allergens stated in a chat. They add to the profile's and outlive the order.
   extraAllergens: text("extra_allergens")
     .array()
     .$type<Allergen[]>()
     .notNull()
     .default(sql`'{}'`),
+  // The limit for this order, and the lowest one there has been. An assistant
+  // can raise the first, so an order above the second is asked about twice.
   statedLimit: integer("stated_limit"),
+  lowestLimit: integer("lowest_limit"),
 });
 
 export const cartItems = pgTable(

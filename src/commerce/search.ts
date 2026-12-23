@@ -46,13 +46,17 @@ function queryWords(query: string): string[] {
     .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word));
 }
 
+/** A number is matched whole, so "Dosa Junction 7" is not also "Dosa Junction 97". */
+const inRestaurantName = (word: string) =>
+  ilike(restaurants.name, /^\d+$/.test(word) ? `% ${word}` : `%${word}%`);
+
 /** Every word must appear in the dish name, restaurant name or cuisine. */
 function queryFilters(words: string[]): (SQL | undefined)[] {
   return words.map((word) => {
     const pattern = `%${word}%`;
     return or(
       ilike(dishes.name, pattern),
-      ilike(restaurants.name, pattern),
+      inRestaurantName(word),
       ilike(restaurants.cuisine, pattern),
     );
   });
@@ -107,7 +111,8 @@ const MAX_ALTERNATIVES = 5;
  * may eat. What was left out is reported in `hidden`, so a caller can explain
  * "every match contains soy" or "it is closed" instead of "nothing found". When
  * nothing is left, `alternatives` has the closest dishes: any name and cuisine,
- * but the same price, spice, time, diet and allergen limits.
+ * but the same price, spice, time, diet and allergen limits. A restaurant asked
+ * for by name is found whatever cuisine comes with it.
  */
 export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const input = searchInput.parse(rawInput);
@@ -144,7 +149,13 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const hidden = { byAllergen: 0, byDiet: 0 };
   const closed = new Map<string, string>();
   const found = new Map<string, { restaurant: Match["restaurant"]; dishes: DishView[] }>();
-  for (const { restaurant, view, blocks } of await matching([...limits, ...wanted])) {
+  let matches = await matching([...limits, ...wanted]);
+  if (matches.length === 0 && input.cuisine && words.length > 1) {
+    // Assistants guess the cuisine from a name, but "Dosa Junction" sells desserts.
+    // A restaurant asked for by name must not look as if it did not exist.
+    matches = await matching([...limits, ...words.map(inRestaurantName)]);
+  }
+  for (const { restaurant, view, blocks } of matches) {
     if (!restaurant.isOpen && !input.includeClosed) {
       closed.set(restaurant.id, restaurant.name);
       continue;
@@ -162,10 +173,10 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   // A salad at "Biryani Hub" matches "biryani", but real biryanis come first.
   const compare = (a: DishView, b: DishView) =>
     wordsInName(words, b) - wordsInName(words, a) || COMPARE[input.sort](a, b);
-  const results = [...found.values()].map(({ restaurant, dishes: matches }) => ({
+  const results = [...found.values()].map(({ restaurant, dishes: views }) => ({
     ...restaurantView(restaurant),
-    matchingDishes: matches.length,
-    dishes: matches.sort(compare).slice(0, input.dishesPerRestaurant),
+    matchingDishes: views.length,
+    dishes: views.sort(compare).slice(0, input.dishesPerRestaurant),
   }));
   results.sort(({ rating: ratingA, dishes: [a] }, { rating: ratingB, dishes: [b] }) =>
     input.sort === "rating"

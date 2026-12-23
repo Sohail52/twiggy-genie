@@ -91,6 +91,15 @@ describe("search filters", () => {
     expect(wildcard.totalRestaurants).toBe(0);
   });
 
+  it("finds a restaurant by name, whatever cuisine was guessed for it", async () => {
+    const guess = { ...ALL, query: "Dosa Junction 7", cuisine: "South Indian" as const };
+    const result = await searchRestaurants(await makeUser({ city: "Bengaluru" }), guess);
+    expect(result.restaurants.map(({ id }) => id)).toEqual(["R007"]);
+    const closed = { ...ALL, query: "Desi Darbar 65", cuisine: "Biryani" as const };
+    const { hidden } = await searchRestaurants(await makeUser({ city: "Pune" }), closed);
+    expect(hidden.closedRestaurants).toEqual(["Desi Darbar 65"]);
+  });
+
   it("hides closed restaurants unless asked", async () => {
     const user = await makeUser();
     const open = await searchRestaurants(user, ALL);

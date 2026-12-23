@@ -53,6 +53,8 @@ describe("cart", () => {
     expect((await viewCart(user)).items.map((item) => item.dishId)).toEqual([DOSA]);
     const cart = await addToCart(user, { dishId: "D0005", replacesDishId: DOSA });
     expect(cart.items.map((item) => item.dishId)).toEqual(["D0005"]);
+    const both = { dishId: DOSA, replacesDishId: "D0005", startNewCart: true };
+    expect((await addToCart(user, both)).items).toMatchObject([{ dishId: DOSA, quantity: 1 }]);
   });
 
   it("keeps to one restaurant until cleared", async () => {
@@ -98,6 +100,15 @@ describe("guardrails on the cart", () => {
     await expectCode(previewOrder(user), "ALLERGEN_BLOCKED");
   });
 
+  it("remembers a stated allergen after an order, until the user removes it", async () => {
+    const user = await makeUser();
+    await addToCart(user, { dishId: DOSA, extraAllergens: ["nuts"] });
+    await placeOrder(user, (await previewOrder(user)).confirmationId);
+    await expectCode(addToCart(user, { dishId: "D0003" }), "ALLERGEN_BLOCKED");
+    await updateCartSettings(user, { extraAllergens: [] });
+    expect((await addToCart(user, { dishId: "D0003" })).items).toHaveLength(1);
+  });
+
   it("refuses all nine closed restaurants", async () => {
     const user = await makeUser();
     const closed = await findDishes(like(restaurants.id, "R%"), eq(restaurants.isOpen, false));
@@ -121,6 +132,30 @@ describe("guardrails on the cart", () => {
     await expectCode(previewOrder(user), "STATED_LIMIT_EXCEEDED");
     await updateCartSettings(user, { maxTotal: 343 });
     expect((await previewOrder(user)).cart.total).toBe(343);
+  });
+});
+
+describe("a limit that was raised", () => {
+  it("asks twice above the first limit, and once below it", async () => {
+    const user = await makeUser();
+    await addToCart(user, { dishId: DOSA, maxTotal: 300 });
+    await addToCart(user, { dishId: DOSA, mode: "set", maxTotal: 500 });
+    const first = await placeOrder(user, (await previewOrder(user)).confirmationId);
+    if (first.status !== "reconfirm_required") throw new Error("It was placed after one yes.");
+    expect(first.reasons).toEqual([
+      "The total of ₹343 is above ₹300, the limit first set for this order.",
+    ]);
+    expect((await placeOrder(user, first.confirmationId)).status).toBe("placed");
+    // The next order starts without a limit.
+    await addToCart(user, { dishId: DOSA });
+    expect((await previewOrder(user)).needsSecondConfirmation).toBe(false);
+  });
+
+  it("asks once when the user raised it on the website", async () => {
+    const user = await makeUser();
+    await addToCart(user, { dishId: DOSA, maxTotal: 300 });
+    await updateCartSettings(user, { maxTotal: 500 });
+    expect((await previewOrder(user)).needsSecondConfirmation).toBe(false);
   });
 });
 

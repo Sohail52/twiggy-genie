@@ -21,7 +21,7 @@ export const addItemInput = z.object({
   startNewCart: z.boolean().default(false),
   /** A spending limit the user stated for this order, such as "under 300". */
   maxTotal: z.number().int().positive().optional(),
-  /** Allergens the user stated for this order. They are only ever added. */
+  /** Allergens the user stated in a chat. They are only ever added. */
   extraAllergens: z.array(z.string().max(40)).max(20).optional(),
 });
 export type AddItemInput = z.input<typeof addItemInput>;
@@ -123,6 +123,12 @@ export async function readCart(tx: Tx, userId: string) {
   if (total > HIGH_VALUE_LIMIT) {
     secondConfirmationReasons.push(`The total of ₹${total} is above ₹${HIGH_VALUE_LIMIT}.`);
   }
+  const { lowestLimit } = cart;
+  if (lowestLimit !== null && total > lowestLimit) {
+    secondConfirmationReasons.push(
+      `The total of ₹${total} is above ₹${lowestLimit}, the limit first set for this order.`,
+    );
+  }
   if (total > profile.budget) {
     secondConfirmationReasons.push(
       `The total of ₹${total} is above your usual budget of ₹${profile.budget}.`,
@@ -180,7 +186,10 @@ async function saveCart(
   tx: Tx,
   userId: string,
   changes: Partial<
-    Pick<typeof carts.$inferInsert, "restaurantId" | "extraAllergens" | "statedLimit">
+    Pick<
+      typeof carts.$inferInsert,
+      "restaurantId" | "extraAllergens" | "statedLimit" | "lowestLimit"
+    >
   >,
 ) {
   await tx
@@ -200,8 +209,10 @@ export async function addToCart(userId: string, rawInput: AddItemInput): Promise
   return getDb().transaction(async (tx) => {
     const cart = await lockCart(tx, userId);
 
-    if (input.startNewCart) await tx.delete(cartItems).where(eq(cartItems.userId, userId));
-    if (input.replacesDishId && !(await removeDish(tx, userId, input.replacesDishId))) {
+    if (input.startNewCart) {
+      // This also takes out a dish that is being swapped.
+      await tx.delete(cartItems).where(eq(cartItems.userId, userId));
+    } else if (input.replacesDishId && !(await removeDish(tx, userId, input.replacesDishId))) {
       throw new CommerceError("NOT_FOUND", `${input.replacesDishId} is not in your cart.`);
     }
 
@@ -268,10 +279,12 @@ export async function addToCart(userId: string, rawInput: AddItemInput): Promise
         });
     }
 
+    const limits = [cart.lowestLimit, input.maxTotal].filter((limit) => limit != null);
     await saveCart(tx, userId, {
       restaurantId,
       extraAllergens,
       statedLimit: input.maxTotal ?? cart.statedLimit,
+      lowestLimit: limits.length > 0 ? Math.min(...limits) : null,
     });
     return readCart(tx, userId);
   });
@@ -291,8 +304,9 @@ export async function clearCart(userId: string): Promise<CartView> {
 }
 
 /**
- * Replaces the restrictions stated for this order. Only the website offers
- * this: an AI assistant can add an allergen, but never remove one.
+ * Replaces the restrictions stated in a chat. Only the website offers this: an
+ * AI assistant can add an allergen, but never remove one, and can raise a limit,
+ * but not without a second question.
  */
 export async function updateCartSettings(
   userId: string,
@@ -301,13 +315,20 @@ export async function updateCartSettings(
   const extraAllergens = input.extraAllergens && parseAllergens(input.extraAllergens);
   return getDb().transaction(async (tx) => {
     await lockCart(tx, userId);
-    await saveCart(tx, userId, { extraAllergens, statedLimit: input.maxTotal });
+    await saveCart(tx, userId, {
+      extraAllergens,
+      statedLimit: input.maxTotal,
+      lowestLimit: input.maxTotal,
+    });
     return readCart(tx, userId);
   });
 }
 
-/** Called inside the order transaction once the order exists. */
+/**
+ * Called inside the order transaction once the order exists. The limit was for
+ * that order. The allergens stay, since eating does not cure an allergy.
+ */
 export async function resetCart(tx: Tx, userId: string): Promise<void> {
   await tx.delete(cartItems).where(eq(cartItems.userId, userId));
-  await saveCart(tx, userId, { restaurantId: null, extraAllergens: [], statedLimit: null });
+  await saveCart(tx, userId, { restaurantId: null, statedLimit: null, lowestLimit: null });
 }

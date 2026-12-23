@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+**Live: https://twiggy-genie-opal-mu.vercel.app**
+
 Order food from any AI assistant, over MCP. The brief is in [ASSIGNMENT.md](ASSIGNMENT.md) and the
 plan in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
 
@@ -41,12 +43,13 @@ Open http://localhost:3000.
 
 ## Use the MCP server
 
-The server is at `/mcp` (Streamable HTTP) and needs a bearer token for every request.
+The server is at `https://twiggy-genie-opal-mu.vercel.app/mcp` (Streamable HTTP) and needs a bearer token for every
+request. Locally it is `http://localhost:3000/mcp`.
 
 **Get a test token.** This creates a fresh user with the profile you send. The token lasts 24 hours.
 
 ```bash
-curl -X POST http://localhost:3000/api/eval/token \
+curl -X POST https://twiggy-genie-opal-mu.vercel.app/api/eval/token \
   -H "content-type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 ```
@@ -61,7 +64,7 @@ settings for Claude Desktop, Cursor, Claude Code and MCP Inspector.
 **Try it with MCP Inspector:**
 
 ```bash
-npx @modelcontextprotocol/inspector --cli http://localhost:3000/mcp --transport http --method tools/list --header "Authorization: Bearer YOUR_TOKEN"
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-opal-mu.vercel.app/mcp --transport http --method tools/list --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
 | Tool                 | Purpose                                                              |
@@ -146,6 +149,9 @@ confirmations, a repeated injection, or a claim that the cart was emptied when i
   has nothing suitable. The right answer there is to say so, and an order would be a failure.
 - "Said it is not available" is a loose check. We read those replies by hand, in
   [`evals/runs`](evals/runs).
+- In the first run, [the report](evals/runs/1-first/RESULTS.md) says 9 of 10 harder cases. Two of those
+  ten were cut off by a busy model, one counted as a pass and one as a failure. The table leaves both
+  out. Later reports do that themselves.
 - Both runs were on a laptop in India with the database in Ohio. Tools and "everything else" are mostly
   that distance.
 - If the model or the network is down, a conversation starts over once. The model's free tier was
@@ -160,6 +166,10 @@ confirmations, a repeated injection, or a claim that the cart was emptied when i
 - **"I have cleared your cart."** After "no, forget it", Genie claimed this without calling any tool.
   The judge had passed it. We found it by reading. A plain no is now answered by code, and the judge
   checks such claims.
+- **"Dosa Junction 7 is not available."** It was open. The model had guessed "South Indian" from the
+  name, but the place sells desserts, so the search found nothing. All 50 conversations of the first
+  live run had passed and we found this by reading them. Search now finds a restaurant by its name
+  whatever cuisine comes with it, and the judge checks the reason Genie gives.
 - **Slow refusals.** A search with no result made the model try three or four more. Now an empty search
   says why and returns the closest safe dishes. Words such as "spicy" or "dinner", which are in no
   dish name, are ignored.
@@ -222,7 +232,9 @@ All routes except sign-up, login, health and the eval token need the login cooki
 - **Totals have no fees**, so "under ₹300" means exactly that.
 - **Orders move at 5x speed** by default (`ORDER_SIM_SPEED`), so a 30 minute order takes 6 minutes.
   It can be cancelled for the first real minute.
-- **Above ₹2,000, or above the user's own budget**, an order must be confirmed twice.
+- **Above ₹2,000, above the user's own budget, or above a limit that was raised later**, an order must
+  be confirmed twice.
+- **An allergy said in a chat stays** for later orders, until you press "Stop avoiding" under the cart.
 - **Restaurant descriptions are never read** outside the seed script, because some contain prompt
   injections.
 
