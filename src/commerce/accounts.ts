@@ -9,7 +9,7 @@ import { hashPassword, verifyPassword } from "./passwords";
 import { hashToken, newToken } from "./tokens";
 import { DIETS } from "./types";
 
-export const SESSION_DAYS = 14;
+const SESSION_MS = 14 * 24 * 60 * 60 * 1000;
 
 export const profileInput = z.object({
   name: z.string().trim().min(1).max(80),
@@ -115,19 +115,22 @@ export async function logIn(input: z.infer<typeof loginInput>): Promise<string> 
 
 export async function createSession(userId: string) {
   const token = newToken();
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + SESSION_MS);
   const db = getDb();
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   await db.insert(sessions).values({ tokenHash: hashToken(token), userId, expiresAt });
   return { token, expiresAt };
 }
 
-export async function userIdForSession(token: string): Promise<string | null> {
+/** Who a session belongs to, and when they logged in. */
+export async function findSession(token: string) {
   const [session] = await getDb()
-    .select({ userId: sessions.userId })
+    .select({ userId: sessions.userId, expiresAt: sessions.expiresAt })
     .from(sessions)
     .where(and(eq(sessions.tokenHash, hashToken(token)), gt(sessions.expiresAt, new Date())));
-  return session?.userId ?? null;
+  if (!session) return null;
+  const loggedInAt = new Date(session.expiresAt.getTime() - SESSION_MS);
+  return { userId: session.userId, loggedInAt };
 }
 
 export async function endSession(token: string): Promise<void> {

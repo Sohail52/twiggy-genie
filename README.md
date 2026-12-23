@@ -94,6 +94,10 @@ Log in and the first page is Genie. Try "something spicy under 400", then "make 
 Tool calls appear as readable lines that open to show the exact data, the cart updates beside the
 chat, and a placed order is tracked live inside it.
 
+Logging in opens a new chat. Older chats are listed under "Your chats" on the same screen, and each can
+be opened and continued. Visiting another page or reloading keeps the current chat, unless it has been
+quiet for 30 minutes.
+
 One message is handled like this:
 
 1. The server saves the message and takes any order that was waiting for a yes out of the
@@ -227,6 +231,7 @@ All routes except sign-up, login, health and the eval token need the login cooki
 | `GET /api/orders`, `GET /api/orders/:id`            | History and tracking                                                                                                                                 |
 | `GET /api/orders/:id/events`                        | Pushes each new status as it happens (server-sent events)                                                                                            |
 | `POST /api/chat`                                    | One message to Genie, streamed back. Takes the login or a bearer token                                                                               |
+| `GET /api/chat/:id`                                 | The messages of one of your own chats                                                                                                                |
 | `POST /api/orders/:id/cancel`                       | Cancel before cooking starts                                                                                                                         |
 | `GET`, `POST /api/tokens`, `DELETE /api/tokens/:id` | Tokens for your own MCP clients                                                                                                                      |
 | `POST /api/eval/token`                              | Fresh test user and token. No login needed                                                                                                           |

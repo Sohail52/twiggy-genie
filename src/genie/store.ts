@@ -1,10 +1,13 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { CommerceError } from "@/commerce/errors";
 import { getDb } from "@/db";
 import { conversations, messages } from "@/db/schema";
 import type { GenieMessage, PreviewCard } from "./types";
 
 const HISTORY_LIMIT = 40;
+/** After this long without a message, opening Genie starts a new chat. */
+const RESUME_MS = 30 * 60 * 1000;
+const LISTED_CHATS = 100;
 
 async function loadMessages(conversationId: string): Promise<GenieMessage[]> {
   const rows = await getDb()
@@ -16,15 +19,57 @@ async function loadMessages(conversationId: string): Promise<GenieMessage[]> {
   return rows.map((row) => row.content).reverse();
 }
 
-/** The conversation to show when the user opens the chat. */
-export async function latestConversation(userId: string) {
+/**
+ * The conversation to go on with when the user opens Genie, or null for a new chat.
+ *
+ * Only one from this login counts, so logging in always starts fresh. Within a login it
+ * survives a visit to another page or a reload, so an order waiting for a yes is not lost.
+ */
+export async function currentConversation(userId: string, loggedInAt: Date) {
+  const since = new Date(Math.max(loggedInAt.getTime(), Date.now() - RESUME_MS));
   const [latest] = await getDb()
     .select({ id: conversations.id })
     .from(conversations)
-    .where(eq(conversations.userId, userId))
+    .where(and(eq(conversations.userId, userId), gt(conversations.updatedAt, since)))
     .orderBy(desc(conversations.updatedAt))
     .limit(1);
   return latest ? { id: latest.id, messages: await loadMessages(latest.id) } : null;
+}
+
+export interface ChatSummary {
+  id: string;
+  /** The first thing the user said in it. */
+  title: string;
+  updatedAt: Date;
+}
+
+/** The user's chats for the history list, newest first. */
+export async function listConversations(userId: string): Promise<ChatSummary[]> {
+  const db = getDb();
+  const first = db
+    .select({ title: sql<string>`left(${messages.content} #>> '{parts,0,text}', 80)`.as("title") })
+    .from(messages)
+    .where(eq(messages.conversationId, conversations.id))
+    .orderBy(messages.id)
+    .limit(1)
+    .as("first");
+  return db
+    .select({ id: conversations.id, title: first.title, updatedAt: conversations.updatedAt })
+    .from(conversations)
+    .innerJoinLateral(first, sql`true`)
+    .where(eq(conversations.userId, userId))
+    .orderBy(desc(conversations.updatedAt))
+    .limit(LISTED_CHATS);
+}
+
+/** One of the user's own chats, to read and continue. */
+export async function getConversation(userId: string, id: string): Promise<GenieMessage[]> {
+  const [own] = await getDb()
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
+  if (!own) throw new CommerceError("NOT_FOUND", "Conversation not found.");
+  return loadMessages(id);
 }
 
 /**

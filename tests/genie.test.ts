@@ -5,6 +5,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { and, eq, lt, not } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/mcp/route";
+import { createSession, findSession } from "@/commerce/accounts";
 import { addToCart, clearCart, viewCart } from "@/commerce/cart";
 import { cancelOrder, listOrders, placeOrder, previewOrder, usualOrders } from "@/commerce/orders";
 import { similarToPastOrders } from "@/commerce/similar";
@@ -15,7 +16,7 @@ import { runTurn } from "@/genie/chat";
 import { isPlainNo, isPlainYes } from "@/genie/consent";
 import { languageOf } from "@/genie/language";
 import { withFallback } from "@/genie/model";
-import { latestConversation } from "@/genie/store";
+import { currentConversation, getConversation, listConversations } from "@/genie/store";
 import type { GenieMessage } from "@/genie/types";
 import { expectCode, findDishes, makeUser } from "./helpers";
 
@@ -450,7 +451,7 @@ describe("the agent loop", () => {
     const { model, prompts } = scripted("Dosa.");
     await genie.send("what do I like?", model);
     expect(JSON.stringify(prompts[0].prompt)).toContain("I like dosa");
-    const saved = await latestConversation(user);
+    const saved = await currentConversation(user, new Date(0));
     expect(saved).toMatchObject({ id: genie.conversationId });
     expect(saved!.messages.map((message) => message.role)).toEqual([
       "user",
@@ -460,11 +461,53 @@ describe("the agent loop", () => {
     ]);
   });
 
+  it("starts a new chat after a login or a long pause, and lists the old ones", async () => {
+    const user = await makeUser();
+    const [older, newer] = [chat(user), chat(user)];
+    await older.send("something with paneer", scripted("Sure.").model);
+    await newer.send("a dessert", scripted("Sure.").model);
+    const lastLogin = new Date(Date.now() - 60_000);
+    expect((await currentConversation(user, lastLogin))?.id).toBe(newer.conversationId);
+    expect(await currentConversation(user, new Date(Date.now() + 1))).toBeNull();
+    expect((await listConversations(user)).map(({ id, title }) => [id, title])).toEqual([
+      [newer.conversationId, "a dessert"],
+      [older.conversationId, "something with paneer"],
+    ]);
+
+    // An older chat can be continued, and is then the current one.
+    const { model, prompts } = scripted("Paneer.");
+    await older.send("what did I want?", model);
+    expect(JSON.stringify(prompts[0].prompt)).toContain("something with paneer");
+    expect(await getConversation(user, older.conversationId)).toHaveLength(4);
+    expect((await listConversations(user))[0]).toMatchObject({
+      id: older.conversationId,
+      title: "something with paneer",
+    });
+
+    await getDb()
+      .update(conversations)
+      .set({ updatedAt: new Date(Date.now() - 31 * 60_000) })
+      .where(eq(conversations.userId, user));
+    expect(await currentConversation(user, new Date(0))).toBeNull();
+  });
+
+  it("knows when a session began", async () => {
+    const user = await makeUser();
+    const before = Date.now();
+    const { token } = await createSession(user);
+    const session = await findSession(token);
+    expect(session?.userId).toBe(user);
+    expect(session!.loggedInAt.getTime()).toBeGreaterThanOrEqual(before);
+    expect(session!.loggedInAt.getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
   it("keeps conversations private", async () => {
     const [mine, other] = await Promise.all([makeUser(), makeUser()]);
     const genie = chat(mine);
     await genie.send("hello", scripted("Hi!").model);
     await expectCode(chat(other, genie.conversationId).send("hello"), "NOT_FOUND");
+    await expectCode(getConversation(other, genie.conversationId), "NOT_FOUND");
+    expect(await listConversations(other)).toEqual([]);
   });
 
   it("apologises and keeps the cart when the model is down", async () => {

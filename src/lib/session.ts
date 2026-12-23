@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { createSession, endSession, userIdForSession } from "@/commerce/accounts";
+import { createSession, endSession, findSession } from "@/commerce/accounts";
 
 const COOKIE = "twiggy_session";
 
@@ -23,11 +23,14 @@ export async function stopSession(): Promise<void> {
   jar.delete(COOKIE);
 }
 
-/** The logged-in user, looked up at most once per request. */
-export const currentUserId = cache(async (): Promise<string | null> => {
+/** The login behind this request, looked up at most once. */
+export const currentSession = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
-  return token ? userIdForSession(token) : null;
+  return token ? findSession(token) : null;
 });
+
+export const currentUserId = async (): Promise<string | null> =>
+  (await currentSession())?.userId ?? null;
 
 /** For pages: sends visitors who are not logged in to the login page. */
 export async function requireUser(): Promise<string> {

@@ -19,6 +19,15 @@ export const DIET_LABEL = {
   nonveg: "Non-vegetarian",
 } as const;
 
+/** "Today", "Yesterday" or "18 Dec", in India. */
+export function dayLabel(at: Date | string): string {
+  const day = (date: Date) =>
+    date.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" });
+  const label = day(new Date(at));
+  if (label === day(new Date())) return "Today";
+  return label === day(new Date(Date.now() - 24 * 60 * 60 * 1000)) ? "Yesterday" : label;
+}
+
 /** All users are in India, wherever the server or the browser is. */
 export const timeOfDay = (at: Date | string) =>
   new Date(at).toLocaleTimeString("en-IN", {

@@ -8,9 +8,9 @@ import { Chat } from "@/components/chat";
 import { Icon } from "@/components/icons";
 import { Landing } from "@/components/landing/landing";
 import { ProfileSummary } from "@/components/profile-summary";
-import { latestConversation } from "@/genie/store";
+import { currentConversation, listConversations } from "@/genie/store";
 import { rupees } from "@/lib/format";
-import { currentUserId } from "@/lib/session";
+import { currentSession } from "@/lib/session";
 
 const hourInIndia = () =>
   Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit" }).format());
@@ -33,14 +33,15 @@ function suggestions(hour: number): string[] {
 
 /** The homepage for visitors, and Genie for users who are logged in. */
 export default async function HomePage() {
-  const userId = await currentUserId();
-  return userId ? <Genie userId={userId} /> : <Landing />;
+  const session = await currentSession();
+  return session ? <Genie {...session} /> : <Landing />;
 }
 
-async function Genie({ userId }: { userId: string }) {
-  const [profile, conversation, cart, usual, similar] = await Promise.all([
+async function Genie({ userId, loggedInAt }: { userId: string; loggedInAt: Date }) {
+  const [profile, conversation, history, cart, usual, similar] = await Promise.all([
     getProfile(userId),
-    latestConversation(userId),
+    currentConversation(userId, loggedInAt),
+    listConversations(userId),
     viewCart(userId),
     usualOrders(userId),
     similarToPastOrders(userId),
@@ -70,6 +71,7 @@ async function Genie({ userId }: { userId: string }) {
         <Chat
           conversationId={conversation?.id ?? randomUUID()}
           initialMessages={conversation?.messages ?? []}
+          history={history}
           similar={similar.map((match) => ({
             because: match.because.name,
             name: match.dish.name,

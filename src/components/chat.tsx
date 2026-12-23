@@ -4,13 +4,17 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { ChatSummary } from "@/genie/store";
 import type { GenieMessage } from "@/genie/types";
+import { callApi } from "@/lib/client";
+import { ChatHistory } from "./chat-history";
 import { ErrorText } from "./error-text";
 import { Icon, Lamp } from "./icons";
 import { OrderPreview } from "./order-preview";
 import { OrderTracker } from "./order-tracker";
 import { SimilarDishes, type SimilarCard } from "./similar-dishes";
 import { ToolTrace } from "./tool-trace";
+import { useAction } from "./use-action";
 import { speak, useVoice } from "./use-voice";
 
 const transport = new DefaultChatTransport<GenieMessage>({
@@ -42,24 +46,76 @@ const spokenText = ({ parts }: GenieMessage) =>
 const isDone = (part: GenieMessage["parts"][number]) =>
   part.type === "dynamic-tool" && part.state === "output-available";
 
-interface Props {
+interface ConversationProps {
   conversationId: string;
   initialMessages: GenieMessage[];
+  onBusy: (busy: boolean) => void;
   suggestions: string[];
   similar: SimilarCard[];
 }
 
-export function Chat({ conversationId, initialMessages, ...rest }: Props) {
+type Props = Omit<ConversationProps, "onBusy"> & { history: ChatSummary[] };
+
+/** The open conversation, with the older ones beside it. */
+export function Chat({ conversationId, initialMessages, history, ...rest }: Props) {
   // Kept in state because the page reloads its data while a chat is open.
   const [chat, setChat] = useState({ id: conversationId, messages: initialMessages });
+  // Only for smaller screens, where the list covers the conversation.
+  const [listOpen, setListOpen] = useState(false);
+  const [answering, setAnswering] = useState(false);
+  const { busy: loading, error, run } = useAction();
+  const busy = answering || loading;
+
+  function show(id: string, messages: GenieMessage[]) {
+    setChat({ id, messages });
+    setListOpen(false);
+  }
+  const open = (id: string) =>
+    run(async () => show(id, await callApi<GenieMessage[]>("GET", `/api/chat/${id}`)));
+
   return (
-    <Conversation
-      key={chat.id}
-      conversationId={chat.id}
-      initialMessages={chat.messages}
-      onNew={() => setChat({ id: crypto.randomUUID(), messages: [] })}
-      {...rest}
-    />
+    <section
+      aria-label="Chat with Genie"
+      className="flex h-[calc(100dvh-10.5rem)] min-h-112 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-xs max-md:h-[calc(100dvh-16rem)]"
+    >
+      <div className="flex min-h-16 items-center gap-2 border-b border-line px-4 py-2">
+        <Lamp />
+        <h2 className="mr-auto text-xl leading-tight font-bold">Genie</h2>
+        <button
+          onClick={() => setListOpen(!listOpen)}
+          aria-expanded={listOpen}
+          className="button-quiet xl:hidden"
+        >
+          <Icon name="history" className="size-4 max-sm:hidden" />
+          History
+        </button>
+        <button
+          onClick={() => show(crypto.randomUUID(), [])}
+          disabled={busy}
+          className="button-quiet"
+        >
+          <Icon name="plus" className="size-4 max-sm:hidden" />
+          New chat
+        </button>
+      </div>
+      <div className="relative flex min-h-0 flex-1">
+        <ChatHistory
+          chats={history}
+          openId={chat.id}
+          busy={busy}
+          error={error}
+          onOpen={open}
+          className={listOpen ? "max-xl:absolute max-xl:inset-0 max-xl:z-10" : "max-xl:hidden"}
+        />
+        <Conversation
+          key={chat.id}
+          conversationId={chat.id}
+          initialMessages={chat.messages}
+          onBusy={setAnswering}
+          {...rest}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -68,8 +124,8 @@ function Conversation({
   initialMessages,
   suggestions,
   similar,
-  onNew,
-}: Props & { onNew: () => void }) {
+  onBusy,
+}: ConversationProps) {
   const router = useRouter();
   const [text, setText] = useState("");
   // Ideas are for arriving. Once the user has said something, they are in the way.
@@ -84,9 +140,12 @@ function Conversation({
     // A spoken message gets a spoken answer. A typed one stays silent.
     onFinish: ({ message }) => {
       if (spoken.current) speak(spokenText(message));
+      // Puts this chat at the top of the history.
+      router.refresh();
     },
   });
   const busy = status === "submitted" || status === "streaming";
+  useEffect(() => onBusy(busy), [busy, onBusy]);
 
   // Every finished tool call may have changed the cart, so load it again.
   const finishedCalls = messages.reduce((sum, { parts }) => sum + parts.filter(isDone).length, 0);
@@ -169,20 +228,7 @@ function Conversation({
   }
 
   return (
-    <section
-      aria-label="Chat with Genie"
-      className="flex h-[calc(100dvh-10.5rem)] min-h-112 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-xs max-md:h-[calc(100dvh-16rem)]"
-    >
-      <div className="flex min-h-16 items-center gap-3 border-b border-line px-4 py-2">
-        <Lamp />
-        <h2 className="mr-auto text-xl leading-tight font-bold">Genie</h2>
-        {messages.length > 0 && (
-          <button onClick={onNew} disabled={busy} className="button-quiet">
-            <Icon name="plus" className="size-4" />
-            New chat
-          </button>
-        )}
-      </div>
+    <div className="flex min-w-0 flex-1 flex-col">
       <div
         ref={log}
         role="log"
@@ -275,6 +321,6 @@ function Conversation({
           <span className="max-sm:sr-only">Send</span>
         </button>
       </form>
-    </section>
+    </div>
   );
 }
