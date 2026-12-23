@@ -205,9 +205,13 @@ export async function runTurn({
   let previewed = false;
   /** A search found something or the cart changed, so an order is probably on its way. */
   let ordering = false;
+  let searched = false;
   const onOutput = (name: string, output: ToolOutput, ms: number) => {
     stats.toolCalls++;
     stats.toolMs += ms;
+    // A preview of an empty cart means the model forgot to fill it.
+    if (name === "preview_order") ordering = true;
+    if (name === "search_restaurants") searched = true;
     if (isToolError(output)) return;
     if (name === "add_to_cart") ordering = true;
     if (name === "search_restaurants" && Number(output.total_restaurants) > 0) ordering = true;
@@ -226,7 +230,7 @@ export async function runTurn({
   instructions?.catch(() => {});
 
   async function askModel(writer: Writer, tools: TwiggyTools): Promise<void> {
-    const system = (await instructions)!;
+    const { text: system, ideas } = (await instructions)!;
     let messages = await modelHistory(history);
     let said = "";
     const askedAt = Date.now();
@@ -283,6 +287,10 @@ export async function runTurn({
     }
     // Tools run while the model's turn is over, so the rest was the model.
     stats.modelMs = Date.now() - askedAt - stats.toolMs;
+    // The model often left the reason out, so the app gives it.
+    const ordered = new Set(next?.cart.items.map((item) => item.dish_id));
+    const idea = searched ? undefined : ideas.find(({ dish }) => ordered.has(dish.id));
+    if (idea) say(writer, LINES[language].because(idea));
     if (!reached) {
       stats.failed = true;
       say(writer, LINES[language].busy);

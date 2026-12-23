@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/mcp/route";
 import { addToCart, clearCart, viewCart } from "@/commerce/cart";
 import { cancelOrder, listOrders, placeOrder, previewOrder, usualOrders } from "@/commerce/orders";
+import { similarToPastOrders } from "@/commerce/similar";
 import { listApiTokens } from "@/commerce/tokens";
 import { getDb } from "@/db";
 import { apiTokens, confirmations, conversations, dishes, restaurants } from "@/db/schema";
@@ -360,6 +361,36 @@ describe("the agent loop", () => {
     const stubborn = scripted(search, "I picked the dosa.", "It is lovely.");
     await chat(user).send("order something good", stubborn.model);
     expect(stubborn.prompts).toHaveLength(3);
+  });
+
+  it("reminds a model that previews an empty cart", async () => {
+    const user = await makeUser();
+    const [dish] = await openMenu();
+    const { model } = scripted([{ tool: "preview_order" }], "I picked the dosa for you.", [
+      { tool: "add_to_cart", args: { dish_id: dish.id } },
+      { tool: "preview_order" },
+    ]);
+    expect(dataOf(await chat(user).send("the dosa", model), "data-preview")).toHaveLength(1);
+  });
+
+  it("says why it picked a dish that is like a past order, once", async () => {
+    const user = await makeUser();
+    const [past] = await findDishes(
+      eq(dishes.name, "Mysore Masala Dosa"),
+      eq(restaurants.city, "Bengaluru"),
+      eq(restaurants.isOpen, true),
+    );
+    await addToCart(user, { dishId: past.dish.id });
+    await placeOrder(user, (await previewOrder(user)).confirmationId);
+    const [{ dish }] = await similarToPastOrders(user);
+    const add = (quantity: number) => [
+      { tool: "add_to_cart", args: { dish_id: dish.id, quantity, mode: "set" } },
+      { tool: "preview_order" },
+    ];
+    const { send } = chat(user);
+    const asked = textOf(await send("like my last order, but different", scripted(add(1)).model));
+    expect(asked).toContain("Because you ordered Mysore Masala Dosa: ");
+    expect(textOf(await send("make it two", scripted(add(2)).model))).not.toContain("Because");
   });
 
   it("speaks Hinglish to someone who writes it, also without the model", async () => {

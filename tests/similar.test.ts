@@ -25,7 +25,7 @@ describe("similarToPastOrders", () => {
   it("has nothing to go by for a new user, and Genie is told so", async () => {
     const user = await makeUser();
     expect(await similarToPastOrders(user)).toEqual([]);
-    expect(await instructionsFor(user, false, "English")).toContain("none, no past orders");
+    expect((await instructionsFor(user, false, "English")).text).toContain("none, no past orders");
   });
 
   it("finds a new dish of the same cuisine and type, close in price and spice", async () => {
@@ -47,7 +47,7 @@ describe("similarToPastOrders", () => {
       city: "Bengaluru",
       isOpen: true,
     });
-    expect(await instructionsFor(user, false, "English")).toContain(`(${first.dish.id})`);
+    expect((await instructionsFor(user, false, "English")).text).toContain(`(${first.dish.id})`);
   });
 
   it("puts the latest order first, never repeats a dish and forgets cancelled orders", async () => {

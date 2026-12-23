@@ -1,3 +1,4 @@
+import { difference, type SimilarDish } from "@/commerce/similar";
 import { isPlainNo, isPlainYes } from "./consent";
 
 export type Language = "English" | "Hinglish";
@@ -40,6 +41,7 @@ export function languageOf(userMessages: string[]): Language {
 }
 
 interface Lines {
+  because(match: SimilarDish): string;
   ask(order: string, total: number): string;
   askAgain(total: number, reasons: string[]): string;
   placed(restaurant: string, total: number, minutes: number): string;
@@ -52,6 +54,7 @@ interface Lines {
 /** Everything the server says itself, without the model. */
 export const LINES: Record<Language, Lines> = {
   English: {
+    because: (match) => `Because you ordered ${match.because.name}: ${difference(match)}.`,
     ask: (order, total) => `${order}, ₹${total}. Nothing is ordered yet. Shall I place this order?`,
     askAgain: (_total, reasons) =>
       `${reasons.join(" ")} Are you sure? Say yes once more to place it.`,
@@ -65,6 +68,15 @@ export const LINES: Record<Language, Lines> = {
     busy: "Sorry, I can't think straight right now because my AI model is busy. Your cart is safe. Please try again in a minute.",
   },
   Hinglish: {
+    because: ({ because, dish }) => {
+      const rupees = dish.price - because.price;
+      const spice = dish.spiceLevel - because.spiceLevel;
+      return [
+        `Aapne ${because.name} order kiya tha, yeh usse milta-julta hai`,
+        rupees === 0 ? "daam same" : `₹${Math.abs(rupees)} ${rupees < 0 ? "sasta" : "mehenga"}`,
+        spice === 0 ? "teekhapan same" : spice < 0 ? "kam teekha" : "zyada teekha",
+      ].join(", ");
+    },
     ask: (order, total) => `${order}, ₹${total}. Abhi kuch order nahi hua hai. Order kar doon?`,
     askAgain: (total) =>
       `Total ₹${total} hai, jo limit se zyada hai. Pakka order karna hai? Ek baar aur haan boliye.`,
