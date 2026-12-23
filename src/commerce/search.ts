@@ -50,6 +50,12 @@ function queryWords(query: string): string[] {
 const inRestaurantName = (word: string) =>
   ilike(restaurants.name, /^\d+$/.test(word) ? `% ${word}` : `%${word}%`);
 
+/** Whether a search names this restaurant, fully with other words or in part without. */
+function isNamed(restaurantName: string, words: string[]): boolean {
+  const name = queryWords(restaurantName);
+  return name.every((word) => words.includes(word)) || words.every((word) => name.includes(word));
+}
+
 /** Every word must appear in the dish name, restaurant name or cuisine. */
 function queryFilters(words: string[]): (SQL | undefined)[] {
   return words.map((word) => {
@@ -112,7 +118,8 @@ const MAX_ALTERNATIVES = 5;
  * "every match contains soy" or "it is closed" instead of "nothing found". When
  * nothing is left, `alternatives` has the closest dishes: any name and cuisine,
  * but the same price, spice, time, diet and allergen limits. A restaurant asked
- * for by name is found whatever cuisine comes with it.
+ * for by name is found whatever cuisine or dish comes with it, and then
+ * `onlyNameMatched` is true.
  */
 export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const input = searchInput.parse(rawInput);
@@ -150,10 +157,12 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
   const closed = new Map<string, string>();
   const found = new Map<string, { restaurant: Match["restaurant"]; dishes: DishView[] }>();
   let matches = await matching([...limits, ...wanted]);
-  if (matches.length === 0 && input.cuisine && words.length > 1) {
-    // Assistants guess the cuisine from a name, but "Dosa Junction" sells desserts.
-    // A restaurant asked for by name must not look as if it did not exist.
-    matches = await matching([...limits, ...words.map(inRestaurantName)]);
+  let onlyNameMatched = false;
+  if (matches.length === 0 && words.length > 1) {
+    // "Dosa Junction 7" sells desserts, not dosas, so its name with a guessed
+    // cuisine or dish finds nothing. It must not look as if it did not exist.
+    matches = (await matching(limits)).filter(({ restaurant }) => isNamed(restaurant.name, words));
+    onlyNameMatched = matches.length > 0;
   }
   for (const { restaurant, view, blocks } of matches) {
     if (!restaurant.isOpen && !input.includeClosed) {
@@ -214,6 +223,7 @@ export async function searchRestaurants(userId: string, rawInput: SearchInput) {
     totalRestaurants: results.length,
     restaurants: results.slice(0, input.limit),
     alternatives,
+    onlyNameMatched,
     ignoredWords: allWords.filter((word) => NOT_IN_NAMES.has(word)),
     hidden: { ...hidden, closedRestaurants: [...closed.values()] },
   };

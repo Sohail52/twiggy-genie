@@ -91,13 +91,26 @@ describe("search filters", () => {
     expect(wildcard.totalRestaurants).toBe(0);
   });
 
-  it("finds a restaurant by name, whatever cuisine was guessed for it", async () => {
-    const guess = { ...ALL, query: "Dosa Junction 7", cuisine: "South Indian" as const };
-    const result = await searchRestaurants(await makeUser({ city: "Bengaluru" }), guess);
-    expect(result.restaurants.map(({ id }) => id)).toEqual(["R007"]);
-    const closed = { ...ALL, query: "Desi Darbar 65", cuisine: "Biryani" as const };
-    const { hidden } = await searchRestaurants(await makeUser({ city: "Pune" }), closed);
-    expect(hidden.closedRestaurants).toEqual(["Desi Darbar 65"]);
+  it("finds a restaurant by name, whatever cuisine or dish was guessed for it", async () => {
+    const user = await makeUser({ city: "Bengaluru" });
+    for (const guess of [
+      { query: "Dosa Junction 7", cuisine: "South Indian" as const },
+      { query: "Dosa Junction 7 masala dosa" },
+    ]) {
+      const result = await searchRestaurants(user, { ...ALL, ...guess });
+      expect(result.restaurants.map(({ id }) => id)).toEqual(["R007"]);
+      expect(result.onlyNameMatched).toBe(true);
+    }
+    const real = await searchRestaurants(user, { ...ALL, query: "Dosa Junction 7 gulab jamun" });
+    expect(real.onlyNameMatched).toBe(false);
+    const inPune = await makeUser({ city: "Pune" });
+    for (const guess of [
+      { query: "Desi Darbar 65", cuisine: "Biryani" as const },
+      { query: "Desi Darbar 65 biryani" },
+    ]) {
+      const { hidden } = await searchRestaurants(inPune, { ...ALL, ...guess });
+      expect(hidden.closedRestaurants).toEqual(["Desi Darbar 65"]);
+    }
   });
 
   it("hides closed restaurants unless asked", async () => {

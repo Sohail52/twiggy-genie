@@ -50,7 +50,8 @@ function restaurantOut(restaurant: Menu["restaurant"]) {
   };
 }
 
-function searchNote({ totalRestaurants, ignoredWords, hidden }: SearchResult): string {
+function searchNote(result: SearchResult): string {
+  const { totalRestaurants, onlyNameMatched, ignoredWords, hidden } = result;
   const left = [
     hidden.byAllergen > 0 &&
       `${hidden.byAllergen} matching dishes were left out because they contain an allergen the user avoids.`,
@@ -61,6 +62,11 @@ function searchNote({ totalRestaurants, ignoredWords, hidden }: SearchResult): s
   if (totalRestaurants === 0) {
     left.unshift(
       left.length > 0 ? "Nothing suitable is available." : "Nothing in the user's city matches.",
+    );
+  }
+  if (totalRestaurants > 0 && onlyNameMatched) {
+    left.push(
+      "The restaurant asked for has no dish or cuisine like the one searched for. These are its other dishes.",
     );
   }
   if (ignoredWords.length > 0) {
