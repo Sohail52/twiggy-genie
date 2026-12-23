@@ -1,21 +1,30 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #fbf8f3;
+  --color-paper: #fdf8f5;
   --color-card: #ffffff;
-  --color-ink: #26201a;
-  --color-muted: #6f655a;
-  --color-line: #e6ddd0;
-  --color-brand: #b4400f;
-  --color-brand-dark: #8f310a;
-  --color-good: #2c6b3f;
+  --color-ink: #2b1118;
+  --color-muted: #75606a;
+  --color-line: #eddfd8;
+  --color-brand: #c93408;
+  --color-brand-dark: #a02704;
+  --color-brand-soft: #ffeee5;
+  --color-saffron: #ffb627;
+  --color-plum: #3a1220;
+  --color-good: #1f7043;
   --color-bad: #a3231c;
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-baloo);
 }
 
 @layer base {
   body {
-    @apply bg-paper font-sans text-ink;
+    @apply bg-paper font-sans text-ink accent-brand;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand;
@@ -24,15 +33,18 @@
 
 @layer components {
   .card {
-    @apply rounded-lg border border-line bg-card p-4;
+    @apply rounded-2xl border border-line bg-card p-4 shadow-xs;
   }
   .field {
-    @apply mt-1 w-full rounded-md border border-line bg-card px-3 py-2;
+    @apply mt-1 min-h-11 w-full rounded-xl border border-line bg-card px-3 py-2 hover:border-muted;
   }
   .button {
-    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:cursor-default disabled:opacity-50;
   }
   .button-quiet {
-    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border border-line bg-card px-3 py-2 hover:border-muted disabled:cursor-default disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2 hover:border-brand hover:text-brand disabled:cursor-default disabled:opacity-50;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1 text-sm;
   }
 }

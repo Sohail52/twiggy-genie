@@ -1,18 +1,28 @@
 import { randomUUID } from "node:crypto";
+import { getProfile } from "@/commerce/accounts";
 import { viewCart } from "@/commerce/cart";
 import { usualOrders } from "@/commerce/orders";
 import { difference, similarToPastOrders } from "@/commerce/similar";
 import { CartPanel } from "@/components/cart-panel";
 import { Chat } from "@/components/chat";
+import { Icon } from "@/components/icons";
+import { Landing } from "@/components/landing/landing";
+import { ProfileSummary } from "@/components/profile-summary";
 import { latestConversation } from "@/genie/store";
 import { rupees } from "@/lib/format";
-import { requireUser } from "@/lib/session";
+import { currentUserId } from "@/lib/session";
 
-/** Ideas that suit the time of day in India. */
-function suggestions(): string[] {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit" }).format(),
-  );
+const hourInIndia = () =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit" }).format());
+
+function greeting(hour: number): string {
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+/** Ideas that suit the time of day. */
+function suggestions(hour: number): string[] {
   const always = ["Something spicy under ₹400", "Kuch halka khana hai, jaldi"];
   if (hour >= 5 && hour < 11) return ["A quick South Indian breakfast", ...always];
   if (hour >= 11 && hour < 16) return ["Lunch in under 30 minutes", ...always];
@@ -21,22 +31,40 @@ function suggestions(): string[] {
   return ["A late-night dessert", ...always];
 }
 
-export default async function GeniePage() {
-  const userId = await requireUser();
-  const [conversation, cart, usual, similar] = await Promise.all([
+/** The homepage for visitors, and Genie for users who are logged in. */
+export default async function HomePage() {
+  const userId = await currentUserId();
+  return userId ? <Genie userId={userId} /> : <Landing />;
+}
+
+async function Genie({ userId }: { userId: string }) {
+  const [profile, conversation, cart, usual, similar] = await Promise.all([
+    getProfile(userId),
     latestConversation(userId),
     viewCart(userId),
     usualOrders(userId),
     similarToPastOrders(userId),
   ]);
-  const ideas = suggestions();
+  const hour = hourInIndia();
+  const ideas = suggestions(hour);
   const dishes = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_20rem]">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
+        <h1 className="text-3xl leading-tight font-bold">
+          {greeting(hour)}, {profile.name.trim().split(/\s+/)[0]}
+        </h1>
+        <ProfileSummary profile={profile} />
+      </div>
       <div className="min-w-0">
         {dishes > 0 && (
-          <a href="#cart" className="mb-2 block underline lg:hidden">
-            Cart: {dishes} {dishes === 1 ? "dish" : "dishes"}, {rupees(cart.total)}
+          <a
+            href="#cart"
+            className="mb-3 flex items-center gap-2 rounded-xl bg-plum px-4 py-3 font-medium text-white lg:hidden"
+          >
+            <Icon name="cart" />
+            {dishes} {dishes === 1 ? "dish" : "dishes"} in your cart
+            <span className="ml-auto tabular-nums">{rupees(cart.total)}</span>
           </a>
         )}
         <Chat

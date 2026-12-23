@@ -30,21 +30,28 @@ export function OrderTracker({ orderId, initial }: Props) {
 
   return (
     <div className="card">
-      <p role="status" className="text-lg font-bold">
+      <p role="status" className="font-display text-2xl leading-tight font-bold">
         {STATUS_LABEL[order.status]}
       </p>
       {!finished && order.expectedDeliveryAt && (
         <p className="text-muted">Expected by {timeOfDay(order.expectedDeliveryAt)}</p>
       )}
-      <ol className="my-4 space-y-2">
-        {steps.map((step) => {
+      <ol className="my-4">
+        {steps.map((step, index) => {
           const at = reachedAt.get(step);
+          const nextReached = index + 1 < steps.length && reachedAt.has(steps[index + 1]);
           return (
-            <li key={step} className={`flex justify-between ${at ? "" : "text-muted"}`}>
-              <span>
-                <span aria-hidden className="mr-2">
-                  {at ? "●" : "○"}
-                </span>
+            <li key={step} className={`flex gap-3 ${at ? "" : "text-muted"}`}>
+              {/* The dot, and the line down to the next one. */}
+              <span aria-hidden className="flex w-4 flex-col items-center">
+                <span
+                  className={`mt-1 size-4 shrink-0 rounded-full border-2 ${at ? "border-good bg-good" : "border-line bg-card"}`}
+                />
+                {index + 1 < steps.length && (
+                  <span className={`w-0.5 grow ${nextReached ? "bg-good" : "bg-line"}`} />
+                )}
+              </span>
+              <span className={`grow pb-4 ${step === order.status ? "font-bold" : ""}`}>
                 {STATUS_LABEL[step]}
               </span>
               <span className="tabular-nums">{at ? timeOfDay(at) : "Not yet"}</span>

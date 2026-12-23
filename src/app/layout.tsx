@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Baloo_2, Geist } from "next/font/google";
 import Link from "next/link";
+import { Lamp } from "@/components/icons";
 import { LogoutButton } from "@/components/logout-button";
+import { NavLinks } from "@/components/nav-links";
 import { currentUserId } from "@/lib/session";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const baloo = Baloo_2({ variable: "--font-baloo", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Twiggy",
@@ -15,31 +18,38 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const userId = await currentUserId();
   return (
-    <html lang="en" className={geistSans.variable}>
-      <body>
+    <html lang="en" className={`${geistSans.variable} ${baloo.variable}`}>
+      <body className={userId ? "max-md:pb-16" : undefined}>
         <header className="border-b border-line bg-card">
-          <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 max-sm:text-sm sm:gap-x-5">
-            <Link href="/" className="mr-auto text-xl font-bold text-brand">
+          <nav className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+            <Link
+              href="/"
+              className="mr-auto flex items-center gap-2 font-display text-2xl font-bold text-brand"
+            >
+              <Lamp />
               Twiggy
             </Link>
             {userId ? (
               <>
-                <Link href="/">Genie</Link>
-                <Link href="/browse">Browse</Link>
-                <Link href="/orders">Orders</Link>
-                <Link href="/connect">Connect</Link>
-                <Link href="/profile">Profile</Link>
+                <NavLinks />
                 <LogoutButton />
               </>
             ) : (
               <>
-                <Link href="/login">Log in</Link>
-                <Link href="/signup">Sign up</Link>
+                <Link href="/login" className="px-3 py-2 font-medium hover:text-brand">
+                  Log in
+                </Link>
+                <Link href="/signup" className="button">
+                  Sign up
+                </Link>
               </>
             )}
           </nav>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+        {/* The homepage has bands of colour that reach the edges of the screen. */}
+        <main className="mx-auto max-w-6xl px-4 py-6 has-[.landing]:max-w-none has-[.landing]:p-0">
+          {children}
+        </main>
       </body>
     </html>
   );

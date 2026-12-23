@@ -40,8 +40,8 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div>
-        <h1 className="mb-4 text-2xl font-bold">Food in {result.city}</h1>
+      <div className="min-w-0">
+        <h1 className="mb-4 text-3xl font-bold">Food in {result.city}</h1>
         <form className="card grid grid-cols-2 items-end gap-3 sm:grid-cols-3">
           <label className="col-span-2 sm:col-span-1">
             Dish or restaurant
@@ -113,7 +113,7 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
         <ul className="space-y-4">
           {result.restaurants.map((restaurant) => (
             <li key={restaurant.id} className="card">
-              <h2 className="text-lg font-bold">
+              <h2 className="text-xl leading-tight font-bold">
                 <Link href={`/restaurants/${restaurant.id}`} className="hover:underline">
                   {restaurant.name}
                 </Link>

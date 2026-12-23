@@ -7,7 +7,7 @@ export default async function ProfilePage() {
   const profile = await getProfile(await requireUser());
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="mb-4 text-2xl font-bold">Profile</h1>
+      <h1 className="mb-4 text-3xl font-bold">Profile</h1>
       <ProfileForm areas={areasByCity()} profile={profile} />
     </div>
   );

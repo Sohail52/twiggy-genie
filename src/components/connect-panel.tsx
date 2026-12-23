@@ -91,7 +91,7 @@ export function ConnectPanel({ tokens, mcpUrl }: { tokens: ApiTokenInfo[]; mcpUr
         {created && (
           <div role="status" className="mt-4">
             <p>Copy this token now. It will not be shown again.</p>
-            <code className="mt-1 block rounded-md border border-line bg-paper p-3 break-all">
+            <code className="mt-1 block rounded-xl border border-line bg-paper p-3 break-all">
               {created}
             </code>
           </div>
@@ -129,7 +129,7 @@ export function ConnectPanel({ tokens, mcpUrl }: { tokens: ApiTokenInfo[]; mcpUr
           <div key={setup.name} className="mt-4">
             <h3 className="font-bold">{setup.name}</h3>
             <p className="text-sm text-muted">{setup.where}</p>
-            <pre className="mt-1 overflow-x-auto rounded-md border border-line bg-paper p-3 text-sm">
+            <pre className="mt-1 overflow-x-auto rounded-xl border border-line bg-paper p-3 text-sm">
               {setup.code}
             </pre>
           </div>

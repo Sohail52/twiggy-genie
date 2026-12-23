@@ -10,7 +10,7 @@ export default async function ConnectPage() {
   const protocol = head.get("x-forwarded-proto") ?? "http";
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-1 text-2xl font-bold">Connect an AI assistant</h1>
+      <h1 className="mb-1 text-3xl font-bold">Connect an AI assistant</h1>
       <p className="mb-4 text-muted">
         A token lets an assistant search, fill your cart and order as you. Your diet and allergen
         rules still apply.

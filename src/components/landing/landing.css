@@ -1,0 +1,249 @@
+/* The homepage. Everything that moves on the site is in this file. */
+
+.hero {
+  position: relative;
+  height: clamp(35rem, 43vw, 52rem);
+  overflow: hidden;
+  background: var(--color-saffron);
+}
+.hero .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* No room for the words beside the picture, so the picture goes below them. */
+@media (max-width: 1279px) {
+  .hero {
+    height: auto;
+  }
+  .hero .scene {
+    position: static;
+    height: clamp(21rem, 48vw, 36rem);
+  }
+}
+
+/* The scooter stays in place and the city moves past. Near things move faster. */
+@keyframes pass-by {
+  to {
+    transform: translateX(-1440px);
+  }
+}
+.far {
+  animation: pass-by 90s linear infinite;
+}
+.near {
+  animation: pass-by 24s linear infinite;
+}
+
+/* One dash and one gap are 120 long, so the loop has no jump. */
+@keyframes road {
+  to {
+    stroke-dashoffset: 120;
+  }
+}
+.road {
+  animation: road 0.8s linear infinite;
+}
+
+/* The genie's flow repeats every 90 + 60 = 150. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -150;
+  }
+}
+.flow {
+  animation: flow 3s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wheel {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes ride {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.ride {
+  animation: ride 0.5s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(8px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(5deg);
+  }
+}
+.float {
+  animation: float 4.4s ease-in-out infinite;
+}
+
+/* The names of the cuisines, written twice, move by exactly half their width. */
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker 32s linear infinite;
+}
+
+/* The sample order. All steps share one 14-second loop and leave together. */
+.step {
+  /* Written out in full: the build drops a short "animation" line that has no name in it. */
+  animation-duration: 14s;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.step-1 {
+  animation-name: step-1;
+}
+.step-2 {
+  animation-name: step-2;
+}
+.step-3 {
+  animation-name: step-3;
+}
+.step-4 {
+  animation-name: step-4;
+}
+.step-5 {
+  animation-name: step-5;
+}
+.step-6 {
+  animation-name: step-6;
+}
+.step-7 {
+  animation-name: step-7;
+}
+@keyframes step-1 {
+  0%,
+  2%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  5%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-2 {
+  0%,
+  12%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  15%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-3 {
+  0%,
+  21%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  24%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-4 {
+  0%,
+  29%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  32%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-5 {
+  0%,
+  47%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  50%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-6 {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  58%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes step-7 {
+  0%,
+  62%,
+  100% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  65%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.progress {
+  transform-origin: left;
+  animation: progress 14s linear infinite;
+}
+@keyframes progress {
+  0%,
+  65% {
+    transform: scaleX(0.1);
+  }
+  92%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* The "Pause motion" box stops everything. */
+.landing:has(#pause-motion:checked) * {
+  animation-play-state: paused;
+}
+
+/* Visitors whose device asks for less motion get the finished picture, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .landing * {
+    animation: none;
+  }
+  .landing .pause {
+    display: none;
+  }
+}

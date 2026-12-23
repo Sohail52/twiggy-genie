@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { GenieMessage } from "@/genie/types";
 import { ErrorText } from "./error-text";
+import { Icon, Lamp } from "./icons";
 import { OrderPreview } from "./order-preview";
 import { OrderTracker } from "./order-tracker";
 import { SimilarDishes, type SimilarCard } from "./similar-dishes";
@@ -170,12 +171,14 @@ function Conversation({
   return (
     <section
       aria-label="Chat with Genie"
-      className="flex h-[calc(100dvh-7rem)] min-h-96 flex-col gap-3"
+      className="flex h-[calc(100dvh-10.5rem)] min-h-112 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-xs max-md:h-[calc(100dvh-16rem)]"
     >
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Genie</h1>
+      <div className="flex min-h-16 items-center gap-3 border-b border-line px-4 py-2">
+        <Lamp />
+        <h2 className="mr-auto text-xl leading-tight font-bold">Genie</h2>
         {messages.length > 0 && (
           <button onClick={onNew} disabled={busy} className="button-quiet">
+            <Icon name="plus" className="size-4" />
             New chat
           </button>
         )}
@@ -189,14 +192,15 @@ function Conversation({
           if (box.scrollHeight - box.scrollTop - box.clientHeight < 40) atEnd.current = true;
           lastTop.current = box.scrollTop;
         }}
-        className="flex-1 overflow-y-auto pr-1"
+        className="flex-1 overflow-y-auto px-4 py-5 sm:px-6"
       >
         <div className="space-y-4">
           {messages.length === 0 && (
-            <div>
-              <p className="mb-3">
-                Tell me what you feel like eating. I check your diet and allergies, fill the cart,
-                and order only after you say yes.
+            <div className="rounded-2xl bg-brand-soft p-5">
+              <h3 className="text-2xl leading-tight font-bold">What do you feel like eating?</h3>
+              <p className="mt-1 mb-4 max-w-lg">
+                Tell me in your own words. I check your diet and allergies, fill the cart, and order
+                only after you say yes.
               </p>
               <div className="flex flex-wrap gap-2">
                 {suggestions.map((suggestion) => (
@@ -215,7 +219,7 @@ function Conversation({
             message.role === "user" ? (
               <div
                 key={message.id}
-                className="ml-auto w-fit max-w-[85%] rounded-lg bg-brand px-4 py-2 text-white"
+                className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand px-4 py-2 text-white"
               >
                 {message.parts.map((part, index) => renderPart(message, part, index))}
               </div>
@@ -240,7 +244,7 @@ function Conversation({
           event.preventDefault();
           send(text);
         }}
-        className="flex items-end gap-2"
+        className="flex items-center gap-2 border-t border-line p-3"
       >
         <label className="grow">
           <span className="sr-only">Message to Genie</span>
@@ -250,8 +254,8 @@ function Conversation({
             onChange={(event) => setText(event.target.value)}
             maxLength={1000}
             autoComplete="off"
-            placeholder="What do you feel like eating?"
-            className="field"
+            placeholder="Something spicy under ₹300"
+            className="field mt-0"
           />
         </label>
         {voice.supported && (
@@ -262,11 +266,13 @@ function Conversation({
             aria-pressed={voice.listening}
             className={voice.listening ? "button" : "button-quiet"}
           >
-            {voice.listening ? "Listening…" : "Speak"}
+            <Icon name="mic" />
+            <span className="max-sm:sr-only">{voice.listening ? "Listening…" : "Speak"}</span>
           </button>
         )}
         <button disabled={busy || !text.trim()} className="button">
-          Send
+          <Icon name="send" />
+          <span className="max-sm:sr-only">Send</span>
         </button>
       </form>
     </section>

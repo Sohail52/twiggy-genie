@@ -20,8 +20,8 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div>
-        <h1 className="text-2xl font-bold">{restaurant.name}</h1>
+      <div className="min-w-0">
+        <h1 className="text-3xl font-bold">{restaurant.name}</h1>
         <p className="text-muted">
           {restaurant.cuisine} · {restaurant.city} · {restaurant.rating}★ · {restaurant.openHours}
         </p>

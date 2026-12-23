@@ -78,14 +78,14 @@ export function ToolTrace({ part }: { part: DynamicToolUIPart }) {
       ? describe(part.toolName, part.input as Data, output)
       : `${working} did not work: ${refusal?.message ?? "no answer"}`;
   return (
-    <details className="text-sm text-muted">
+    <details className="w-fit max-w-full rounded-xl border border-line bg-paper px-3 py-1.5 text-sm text-muted">
       <summary className="cursor-pointer">
         <span aria-hidden className={refusal || !output ? "text-bad" : "text-good"}>
           {refusal || !output ? "✕" : "✓"}
         </span>{" "}
         {line}
       </summary>
-      <pre className="mt-1 max-h-60 overflow-auto rounded-md border border-line bg-paper p-2 text-xs">
+      <pre className="mt-1 max-h-60 overflow-auto border-t border-line py-2 text-xs">
         {part.toolName} {JSON.stringify(part.input, null, 2)}
         {"\n\n"}
         {JSON.stringify(output ?? "No answer", null, 2)}

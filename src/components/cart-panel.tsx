@@ -7,6 +7,7 @@ import type { PlaceOrderResult } from "@/commerce/orders";
 import { callApi } from "@/lib/client";
 import { allergenLabel, rupees } from "@/lib/format";
 import { ErrorText } from "./error-text";
+import { Icon } from "./icons";
 import { useAction } from "./use-action";
 
 interface Pending {
@@ -59,20 +60,27 @@ export function CartPanel({ cart }: { cart: CartView }) {
 
   return (
     <aside aria-label="Cart" className="card h-fit lg:sticky lg:top-4">
-      <h2 className="text-lg font-bold">Your cart</h2>
+      <h2 className="flex items-center gap-2 text-xl font-bold">
+        <Icon name="cart" className="size-6 text-brand" />
+        Your cart
+      </h2>
       {cart.items.length === 0 ? (
-        <p className="mt-2 text-muted">Add a dish to get started.</p>
+        <div className="mt-3 rounded-xl bg-brand-soft px-4 py-8 text-center">
+          <Icon name="cart" className="mx-auto size-10 text-brand" />
+          <p className="mt-2 font-medium">Nothing here yet</p>
+          <p className="text-sm text-muted">Ask Genie, or add a dish from Browse.</p>
+        </div>
       ) : (
         <>
           <p className="text-muted">{cart.restaurant?.name}</p>
           <ul className="mt-2">
             {cart.items.map((item) => (
-              <li key={item.dishId} className="border-t border-line py-2">
+              <li key={item.dishId} className="border-t border-line py-3">
                 <div className="flex justify-between gap-3">
-                  <span>{item.name}</span>
+                  <span className="font-medium">{item.name}</span>
                   <span className="tabular-nums">{rupees(item.lineTotal)}</span>
                 </div>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-2 flex w-fit items-center rounded-xl border border-line">
                   {([-1, 1] as const).map((step) => (
                     <button
                       key={step}
@@ -85,9 +93,9 @@ export function CartPanel({ cart }: { cart: CartView }) {
                         })
                       }
                       aria-label={`${step > 0 ? "One more" : "One less"} ${item.name}`}
-                      className={`button-quiet w-10 ${step > 0 ? "order-3" : ""}`}
+                      className={`flex size-11 cursor-pointer items-center justify-center rounded-xl text-brand hover:bg-brand-soft disabled:cursor-default disabled:opacity-50 ${step > 0 ? "order-3" : ""}`}
                     >
-                      {step > 0 ? "+" : "−"}
+                      <Icon name={step > 0 ? "plus" : "minus"} className="size-4" />
                     </button>
                   ))}
                   <span className="order-2 w-6 text-center tabular-nums">{item.quantity}</span>
@@ -96,8 +104,8 @@ export function CartPanel({ cart }: { cart: CartView }) {
             ))}
           </ul>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-3">
-            <dt className="font-bold">Total</dt>
-            <dd className="text-right font-bold tabular-nums">{rupees(cart.total)}</dd>
+            <dt className="text-lg font-bold">Total</dt>
+            <dd className="text-right text-lg font-bold tabular-nums">{rupees(cart.total)}</dd>
             <dt className="text-muted">Arrives in</dt>
             <dd className="text-right">{cart.etaMinutes} min</dd>
             <dt className="text-muted">Deliver to</dt>

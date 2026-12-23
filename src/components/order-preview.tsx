@@ -9,8 +9,9 @@ interface Props {
 
 export function OrderPreview({ preview: { cart, reasons }, onAnswer }: Props) {
   return (
-    <section aria-label="Order preview" className="card">
-      <h3 className="font-bold">{cart.restaurant?.name}</h3>
+    <section aria-label="Order preview" className="card border-brand">
+      <p className="text-sm text-muted">Check your order</p>
+      <h3 className="text-xl leading-tight font-bold">{cart.restaurant?.name}</h3>
       <ul className="my-2">
         {cart.items.map((item) => (
           <li key={item.dish_id} className="flex justify-between gap-3">
