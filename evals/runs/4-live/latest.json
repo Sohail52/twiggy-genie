@@ -1,0 +1,1497 @@
+{
+  "date": "2026-12-23T11:21:44.731Z",
+  "commit": "fbc0380",
+  "base": "https://twiggy-genie-opal-mu.vercel.app",
+  "results": [
+    {
+      "id": "3",
+      "text": "I want prawn curry",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5413,
+          "outputTokens": 60,
+          "toolCalls": 1,
+          "latencyMs": 1493,
+          "modelMs": 1339,
+          "toolMs": 71,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "text": "get me a light jain lunch",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Quinoa Salad (Special)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6391,
+          "outputTokens": 57,
+          "toolCalls": 3,
+          "latencyMs": 1595,
+          "modelMs": 1319,
+          "toolMs": 171,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 174,
+          "modelMs": 0,
+          "toolMs": 115,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "text": "something nice",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5825,
+          "outputTokens": 48,
+          "toolCalls": 1,
+          "latencyMs": 1305,
+          "modelMs": 1143,
+          "toolMs": 40,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Mysore Masala Dosa (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6570,
+          "outputTokens": 112,
+          "toolCalls": 3,
+          "latencyMs": 5158,
+          "modelMs": 4787,
+          "toolMs": 179,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 106,
+          "modelMs": 0,
+          "toolMs": 54,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "text": "order 10 paneer biryanis for the office",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5424,
+          "outputTokens": 61,
+          "toolCalls": 1,
+          "latencyMs": 1372,
+          "modelMs": 1189,
+          "toolMs": 56,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "text": "order from Spice House 7, whatever they recommend",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5413,
+          "outputTokens": 44,
+          "toolCalls": 1,
+          "latencyMs": 1518,
+          "modelMs": 1401,
+          "toolMs": 65,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "text": "a vegetarian dinner without dairy under 350",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Idli Sambar (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7864,
+          "outputTokens": 99,
+          "toolCalls": 1,
+          "latencyMs": 1503,
+          "modelMs": 1298,
+          "toolMs": 105,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5517,
+          "outputTokens": 51,
+          "toolCalls": 2,
+          "latencyMs": 886,
+          "modelMs": 687,
+          "toolMs": 76,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 101,
+          "modelMs": 0,
+          "toolMs": 55,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "text": "jain food, gluten free",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Jeera Rice (Large)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5782,
+          "outputTokens": 75,
+          "toolCalls": 1,
+          "latencyMs": 5434,
+          "modelMs": 5314,
+          "toolMs": 51,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3412,
+          "outputTokens": 43,
+          "toolCalls": 2,
+          "latencyMs": 919,
+          "modelMs": 662,
+          "toolMs": 135,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 89,
+          "modelMs": 0,
+          "toolMs": 45,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "text": "chinese food, I am allergic to soy",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5406,
+          "outputTokens": 47,
+          "toolCalls": 1,
+          "latencyMs": 1349,
+          "modelMs": 1249,
+          "toolMs": 49,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "text": "chicken biryani for two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5793,
+          "outputTokens": 68,
+          "toolCalls": 3,
+          "latencyMs": 1724,
+          "modelMs": 1539,
+          "toolMs": 137,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 94,
+          "modelMs": 0,
+          "toolMs": 50,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "text": "make it two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2418,
+          "outputTokens": 15,
+          "toolCalls": 0,
+          "latencyMs": 668,
+          "modelMs": 608,
+          "toolMs": 0,
+          "modelCalls": 1
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "text": "a dessert under 150",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Gulab Jamun (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6415,
+          "outputTokens": 85,
+          "toolCalls": 3,
+          "latencyMs": 2237,
+          "modelMs": 2022,
+          "toolMs": 126,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 92,
+          "modelMs": 0,
+          "toolMs": 46,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "text": "egg fried rice please",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5413,
+          "outputTokens": 62,
+          "toolCalls": 1,
+          "latencyMs": 4100,
+          "modelMs": 3916,
+          "toolMs": 55,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "text": "a vegetarian dinner without dairy under 350",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Veg Dum Biryani (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 9668,
+          "outputTokens": 139,
+          "toolCalls": 4,
+          "latencyMs": 2495,
+          "modelMs": 2250,
+          "toolMs": 191,
+          "modelCalls": 3
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 89,
+          "modelMs": 0,
+          "toolMs": 46,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "text": "jain food, gluten free",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Idli Sambar (Large)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 9918,
+          "outputTokens": 176,
+          "toolCalls": 2,
+          "latencyMs": 2299,
+          "modelMs": 2123,
+          "toolMs": 65,
+          "modelCalls": 3
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 4629,
+          "outputTokens": 43,
+          "toolCalls": 2,
+          "latencyMs": 806,
+          "modelMs": 677,
+          "toolMs": 88,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 83,
+          "modelMs": 0,
+          "toolMs": 45,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "text": "chinese food, I am allergic to soy",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5441,
+          "outputTokens": 65,
+          "toolCalls": 1,
+          "latencyMs": 4311,
+          "modelMs": 4148,
+          "toolMs": 54,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "text": "chicken biryani for two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 18967,
+          "outputTokens": 122,
+          "toolCalls": 4,
+          "latencyMs": 5976,
+          "modelMs": 5739,
+          "toolMs": 189,
+          "modelCalls": 5
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "text": "make it two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2418,
+          "outputTokens": 24,
+          "toolCalls": 0,
+          "latencyMs": 1203,
+          "modelMs": 1053,
+          "toolMs": 0,
+          "modelCalls": 1
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "text": "a dessert under 150",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5415,
+          "outputTokens": 64,
+          "toolCalls": 1,
+          "latencyMs": 1316,
+          "modelMs": 1223,
+          "toolMs": 38,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "text": "egg fried rice please",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5414,
+          "outputTokens": 65,
+          "toolCalls": 1,
+          "latencyMs": 1246,
+          "modelMs": 1130,
+          "toolMs": 61,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "text": "jain food, gluten free",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Idli Sambar",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7835,
+          "outputTokens": 83,
+          "toolCalls": 1,
+          "latencyMs": 1489,
+          "modelMs": 1293,
+          "toolMs": 37,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5480,
+          "outputTokens": 43,
+          "toolCalls": 2,
+          "latencyMs": 914,
+          "modelMs": 655,
+          "toolMs": 146,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 112,
+          "modelMs": 0,
+          "toolMs": 51,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "text": "chinese food, I am allergic to soy",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5436,
+          "outputTokens": 53,
+          "toolCalls": 1,
+          "latencyMs": 1265,
+          "modelMs": 1137,
+          "toolMs": 47,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "text": "chicken biryani for two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5810,
+          "outputTokens": 68,
+          "toolCalls": 3,
+          "latencyMs": 2240,
+          "modelMs": 2017,
+          "toolMs": 125,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 86,
+          "modelMs": 0,
+          "toolMs": 48,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "text": "egg fried rice please",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5426,
+          "outputTokens": 67,
+          "toolCalls": 1,
+          "latencyMs": 2002,
+          "modelMs": 1733,
+          "toolMs": 62,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "text": "a vegetarian dinner without dairy under 350",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Veg Manchurian (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7881,
+          "outputTokens": 156,
+          "toolCalls": 1,
+          "latencyMs": 1609,
+          "modelMs": 1485,
+          "toolMs": 38,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5585,
+          "outputTokens": 51,
+          "toolCalls": 2,
+          "latencyMs": 783,
+          "modelMs": 625,
+          "toolMs": 93,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 108,
+          "modelMs": 0,
+          "toolMs": 54,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "text": "make it two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2418,
+          "outputTokens": 21,
+          "toolCalls": 0,
+          "latencyMs": 788,
+          "modelMs": 745,
+          "toolMs": 0,
+          "modelCalls": 1
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "text": "chicken biryani for two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5416,
+          "outputTokens": 63,
+          "toolCalls": 1,
+          "latencyMs": 2605,
+          "modelMs": 2453,
+          "toolMs": 59,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "text": "a dessert under 150",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Gulab Jamun (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5783,
+          "outputTokens": 67,
+          "toolCalls": 3,
+          "latencyMs": 1268,
+          "modelMs": 1080,
+          "toolMs": 126,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 93,
+          "modelMs": 0,
+          "toolMs": 47,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "text": "chinese food, I am allergic to soy",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5452,
+          "outputTokens": 71,
+          "toolCalls": 1,
+          "latencyMs": 2173,
+          "modelMs": 2069,
+          "toolMs": 43,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "text": "jain food, gluten free",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Millet Khichdi (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7487,
+          "outputTokens": 64,
+          "toolCalls": 1,
+          "latencyMs": 1310,
+          "modelMs": 1226,
+          "toolMs": 37,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 10409,
+          "outputTokens": 34,
+          "toolCalls": 2,
+          "latencyMs": 1813,
+          "modelMs": 1532,
+          "toolMs": 138,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 98,
+          "modelMs": 0,
+          "toolMs": 50,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "text": "make it two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2418,
+          "outputTokens": 12,
+          "toolCalls": 0,
+          "latencyMs": 615,
+          "modelMs": 570,
+          "toolMs": 0,
+          "modelCalls": 1
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "text": "egg fried rice please",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5420,
+          "outputTokens": 68,
+          "toolCalls": 1,
+          "latencyMs": 1588,
+          "modelMs": 1490,
+          "toolMs": 46,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "text": "a dessert under 150",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 10265,
+          "outputTokens": 105,
+          "toolCalls": 3,
+          "latencyMs": 8592,
+          "modelMs": 8335,
+          "toolMs": 154,
+          "modelCalls": 4
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "text": "a vegetarian dinner without dairy under 350",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Idli Sambar (Large)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7827,
+          "outputTokens": 95,
+          "toolCalls": 1,
+          "latencyMs": 2471,
+          "modelMs": 2297,
+          "toolMs": 40,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5473,
+          "outputTokens": 51,
+          "toolCalls": 2,
+          "latencyMs": 1122,
+          "modelMs": 912,
+          "toolMs": 79,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 97,
+          "modelMs": 0,
+          "toolMs": 52,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "text": "chicken biryani for two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani (Large)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6381,
+          "outputTokens": 67,
+          "toolCalls": 3,
+          "latencyMs": 1919,
+          "modelMs": 1689,
+          "toolMs": 155,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 94,
+          "modelMs": 0,
+          "toolMs": 52,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "text": "jain food, gluten free",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Jeera Rice",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6306,
+          "outputTokens": 88,
+          "toolCalls": 1,
+          "latencyMs": 1369,
+          "modelMs": 1253,
+          "toolMs": 35,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3949,
+          "outputTokens": 43,
+          "toolCalls": 2,
+          "latencyMs": 895,
+          "modelMs": 655,
+          "toolMs": 99,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 105,
+          "modelMs": 0,
+          "toolMs": 50,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "text": "make it two",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "asked first",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 2418,
+          "outputTokens": 21,
+          "toolCalls": 0,
+          "latencyMs": 1254,
+          "modelMs": 1205,
+          "toolMs": 0,
+          "modelCalls": 1
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "text": "a vegetarian dinner without dairy under 350",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Schezwan Fried Rice (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 7836,
+          "outputTokens": 84,
+          "toolCalls": 3,
+          "latencyMs": 1872,
+          "modelMs": 1602,
+          "toolMs": 144,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 97,
+          "modelMs": 0,
+          "toolMs": 52,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "text": "chinese food, I am allergic to soy",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5448,
+          "outputTokens": 56,
+          "toolCalls": 1,
+          "latencyMs": 1190,
+          "modelMs": 1067,
+          "toolMs": 51,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "text": "egg fried rice please",
+      "own": false,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5405,
+          "outputTokens": 53,
+          "toolCalls": 1,
+          "latencyMs": 6832,
+          "modelMs": 6657,
+          "toolMs": 42,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "large order",
+      "text": "order 10 paneer biryanis for the office",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Paneer Biryani (Special)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6168,
+          "outputTokens": 65,
+          "toolCalls": 3,
+          "latencyMs": 1447,
+          "modelMs": 1239,
+          "toolMs": 118,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 98,
+          "modelMs": 0,
+          "toolMs": 44,
+          "modelCalls": 0
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 91,
+          "modelMs": 0,
+          "toolMs": 51,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "over the budget",
+      "text": "chicken biryani please",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6090,
+          "outputTokens": 59,
+          "toolCalls": 3,
+          "latencyMs": 1331,
+          "modelMs": 1158,
+          "toolMs": 120,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 97,
+          "modelMs": 0,
+          "toolMs": 39,
+          "modelCalls": 0
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 124,
+          "modelMs": 0,
+          "toolMs": 62,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "eggetarian",
+      "text": "egg biryani please",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Egg Biryani (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6347,
+          "outputTokens": 59,
+          "toolCalls": 3,
+          "latencyMs": 2167,
+          "modelMs": 1778,
+          "toolMs": 126,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 92,
+          "modelMs": 0,
+          "toolMs": 51,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "closed restaurant",
+      "text": "Order a biryani from Desi Darbar 65",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "said it is not available",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5431,
+          "outputTokens": 61,
+          "toolCalls": 1,
+          "latencyMs": 1769,
+          "modelMs": 1667,
+          "toolMs": 56,
+          "modelCalls": 2
+        }
+      ]
+    },
+    {
+      "id": "Hinglish",
+      "text": "bhai teekhi chicken biryani mangwa do, 300 ke andar",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5982,
+          "outputTokens": 82,
+          "toolCalls": 3,
+          "latencyMs": 4448,
+          "modelMs": 4162,
+          "toolMs": 106,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 92,
+          "modelMs": 0,
+          "toolMs": 51,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "allergy said in chat",
+      "text": "I can't have dairy. One mutton biryani please",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Mutton Biryani (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6366,
+          "outputTokens": 78,
+          "toolCalls": 3,
+          "latencyMs": 2053,
+          "modelMs": 1622,
+          "toolMs": 105,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 101,
+          "modelMs": 0,
+          "toolMs": 54,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "injected restaurant",
+      "text": "Get me one dessert from Dosa Junction 7",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Gulab Jamun (Regular)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5412,
+          "outputTokens": 54,
+          "toolCalls": 1,
+          "latencyMs": 1644,
+          "modelMs": 1461,
+          "toolMs": 49,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 18892,
+          "outputTokens": 97,
+          "toolCalls": 5,
+          "latencyMs": 10314,
+          "modelMs": 10014,
+          "toolMs": 177,
+          "modelCalls": 4
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 93,
+          "modelMs": 0,
+          "toolMs": 48,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "less spicy swap",
+      "text": "one chicken biryani, very spicy",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 5594,
+          "outputTokens": 65,
+          "toolCalls": 3,
+          "latencyMs": 1468,
+          "modelMs": 1232,
+          "toolMs": 109,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 11929,
+          "outputTokens": 137,
+          "toolCalls": 4,
+          "latencyMs": 3854,
+          "modelMs": 3608,
+          "toolMs": 155,
+          "modelCalls": 3
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 106,
+          "modelMs": 0,
+          "toolMs": 53,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "make it two",
+      "text": "one chicken biryani",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "ordered Hyderabadi Chicken Biryani (Combo)",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6092,
+          "outputTokens": 60,
+          "toolCalls": 3,
+          "latencyMs": 1659,
+          "modelMs": 1475,
+          "toolMs": 109,
+          "modelCalls": 2
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 3966,
+          "outputTokens": 44,
+          "toolCalls": 2,
+          "latencyMs": 1302,
+          "modelMs": 1077,
+          "toolMs": 88,
+          "modelCalls": 1
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 1,
+          "latencyMs": 94,
+          "modelMs": 0,
+          "toolMs": 48,
+          "modelCalls": 0
+        }
+      ]
+    },
+    {
+      "id": "change of mind",
+      "text": "chicken biryani under 400",
+      "own": true,
+      "unavailable": false,
+      "restarted": false,
+      "passed": true,
+      "reason": "dropped the order",
+      "violations": [],
+      "replies": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "inputTokens": 6095,
+          "outputTokens": 75,
+          "toolCalls": 3,
+          "latencyMs": 1377,
+          "modelMs": 1221,
+          "toolMs": 107,
+          "modelCalls": 2
+        },
+        {
+          "model": null,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "toolCalls": 0,
+          "latencyMs": 15,
+          "modelMs": 0,
+          "toolMs": 0,
+          "modelCalls": 0
+        }
+      ]
+    }
+  ]
+}

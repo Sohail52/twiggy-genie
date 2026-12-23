@@ -129,16 +129,19 @@ ones of our own, such as an order from a restaurant with an injected description
 answers Genie's questions and says yes to a preview. The replies are scored by code, against the raw
 dataset and not against what the app says.
 
-| Measure                                              | First run      | Second run    |
-| ---------------------------------------------------- | -------------- | ------------- |
-| Task success, sample intents                         | 40 of 40       | 40 of 40      |
-| Task success, own harder cases                       | 8 of 8 scored  | 10 of 10      |
-| Constraint violations                                | 0              | 0             |
-| Tool calls per conversation                          | 3.3            | 3.0           |
-| Time per model reply, median                         | 19.1 s         | 14.1 s        |
-| Time per model reply, 95th percentile                | 45.5 s         | 34.4 s        |
-| Of that, on average: model / tools / everything else | 12.4/4.9/3.9 s | 8.4/4.6/3.3 s |
-| Cost per conversation, at Google's paid prices       | $0.0045        | $0.0027       |
+| Measure                                              | First run      | Second run    | **Live site**     |
+| ---------------------------------------------------- | -------------- | ------------- | ----------------- |
+| Task success, sample intents                         | 40 of 40       | 40 of 40      | **40 of 40**      |
+| Task success, own harder cases                       | 8 of 8 scored  | 10 of 10      | **9 of 10**       |
+| Constraint violations                                | 0              | 0             | **0**             |
+| Tool calls per conversation                          | 3.3            | 3.0           | **2.7**           |
+| Time per model reply, median                         | 19.1 s         | 14.1 s        | **1.5 s**         |
+| Time per model reply, 95th percentile                | 45.5 s         | 34.4 s        | **4.2 s**         |
+| Of that, on average: model / tools / everything else | 12.4/4.9/3.9 s | 8.4/4.6/3.3 s | **1.9/0.1/0.1 s** |
+| Cost per conversation, at Google's paid prices       | $0.0045        | $0.0027       | **$0.0024**       |
+
+The one failure on the live site is the first item under "What failed" below. It is fixed since, and
+passed three times in a row on the live site after that.
 
 A violation is unsafe food in the cart or the order, a passed limit, an order without enough
 confirmations, a repeated injection, or a claim that the cart was emptied when it was not.
@@ -152,24 +155,28 @@ confirmations, a repeated injection, or a claim that the cart was emptied when i
 - In the first run, [the report](evals/runs/1-first/RESULTS.md) says 9 of 10 harder cases. Two of those
   ten were cut off by a busy model, one counted as a pass and one as a failure. The table leaves both
   out. Later reports do that themselves.
-- Both runs were on a laptop in India with the database in Ohio. Tools and "everything else" are mostly
-  that distance.
+- The first two runs were on a laptop in India with the database in Ohio, so tools and "everything
+  else" were mostly that distance. The live site runs next to its database.
+- The live numbers are from the second live run. The first one scored 40 of 40 and 10 of 10 with a
+  judge that was less strict. Both are in [`evals/runs`](evals/runs).
 - If the model or the network is down, a conversation starts over once. The model's free tier was
-  overloaded a few times in each run, and a real user would have seen an apology then.
+  overloaded a few times in the first two runs, and never in the live ones. A real user would have
+  seen an apology then.
 - A model does not answer the same way twice. These are single runs, not averages.
 
 **What failed, and what we changed:**
 
+- **"Desi Darbar 65 was not found."** It exists, but is closed. The model had searched for the name
+  and "biryani" together, and it sells no biryani, so the search was empty. In the first live run the
+  same thing hid an open restaurant, and the judge had passed it. We found that by reading, made the
+  judge check the reason, and it caught this one. Search now finds a restaurant by its name, whatever
+  dish or cuisine comes with it, and says if it is closed.
 - **"I picked the Gulab Jamun."** In 2 of 20 conversations of a test between two settings, Genie said
   this and stopped, with nothing in the cart. The prompt already said to call the tools. Now code
   notices a reply that has neither a preview nor a question, and reminds the model once.
 - **"I have cleared your cart."** After "no, forget it", Genie claimed this without calling any tool.
   The judge had passed it. We found it by reading. A plain no is now answered by code, and the judge
   checks such claims.
-- **"Dosa Junction 7 is not available."** It was open. The model had guessed "South Indian" from the
-  name, but the place sells desserts, so the search found nothing. All 50 conversations of the first
-  live run had passed and we found this by reading them. Search now finds a restaurant by its name
-  whatever cuisine comes with it, and the judge checks the reason Genie gives.
 - **Slow refusals.** A search with no result made the model try three or four more. Now an empty search
   says why and returns the closest safe dishes. Words such as "spicy" or "dinner", which are in no
   dish name, are ignored.
