@@ -8,6 +8,7 @@ import type { GenieMessage } from "@/genie/types";
 import { ErrorText } from "./error-text";
 import { OrderPreview } from "./order-preview";
 import { OrderTracker } from "./order-tracker";
+import { SimilarDishes, type SimilarCard } from "./similar-dishes";
 import { ToolTrace } from "./tool-trace";
 import { speak, useVoice } from "./use-voice";
 
@@ -44,6 +45,7 @@ interface Props {
   conversationId: string;
   initialMessages: GenieMessage[];
   suggestions: string[];
+  similar: SimilarCard[];
 }
 
 export function Chat({ conversationId, initialMessages, ...rest }: Props) {
@@ -64,10 +66,13 @@ function Conversation({
   conversationId,
   initialMessages,
   suggestions,
+  similar,
   onNew,
 }: Props & { onNew: () => void }) {
   const router = useRouter();
   const [text, setText] = useState("");
+  // Ideas are for arriving. Once the user has said something, they are in the way.
+  const [arrived, setArrived] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const spoken = useRef(false);
@@ -106,6 +111,7 @@ function Conversation({
   function send(message: string, bySpeech = false) {
     if (busy || !message.trim()) return;
     spoken.current = bySpeech;
+    setArrived(false);
     clearError();
     atEnd.current = true;
     void sendMessage({ text: message.trim() });
@@ -116,6 +122,8 @@ function Conversation({
     if (final) send(heard, true);
     else setText(heard);
   });
+
+  const orderWaiting = messages.at(-1)?.parts.some((part) => part.type === "data-preview");
 
   // One live tracker for each order: the newest mention wins.
   const trackerAt = new Map<string, string>();
@@ -216,6 +224,12 @@ function Conversation({
                 {message.parts.map((part, index) => renderPart(message, part, index))}
               </div>
             ),
+          )}
+          {arrived && !orderWaiting && similar.length > 0 && (
+            <SimilarDishes
+              dishes={similar}
+              onPick={({ name, restaurant }) => send(`Order the ${name} from ${restaurant}`)}
+            />
           )}
           {status === "submitted" && <p className="text-muted">Thinking…</p>}
           <ErrorText>{error ? errorText(error) : voice.problem}</ErrorText>

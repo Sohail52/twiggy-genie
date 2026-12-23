@@ -59,7 +59,7 @@ function queryFilters(words: string[]): (SQL | undefined)[] {
 }
 
 /** The profile's rules, plus allergens already stated for the current order. */
-async function rulesFor(userId: string, extra: readonly string[] = []) {
+export async function rulesFor(userId: string, extra: readonly string[] = []) {
   const profile = await getProfile(userId);
   const [cart] = await getDb()
     .select({ extraAllergens: carts.extraAllergens })
@@ -72,7 +72,7 @@ async function rulesFor(userId: string, extra: readonly string[] = []) {
   return { profile, rules };
 }
 
-function dishView(dish: DishRow, travel: number) {
+export function dishView(dish: DishRow, travel: number) {
   return {
     id: dish.id,
     name: dish.name,
@@ -86,7 +86,7 @@ function dishView(dish: DishRow, travel: number) {
     etaMinutes: etaMinutes([dish.prepMinutes], travel),
   };
 }
-type DishView = ReturnType<typeof dishView>;
+export type DishView = ReturnType<typeof dishView>;
 
 const COMPARE: Record<z.output<typeof searchInput>["sort"], (a: DishView, b: DishView) => number> =
   {

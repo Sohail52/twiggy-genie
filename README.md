@@ -8,7 +8,8 @@ How it is built, and why, is in [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Genie**, a chat that finds food, fills the cart and orders after your yes
 - **An MCP server** at `/mcp` with eight tools, for Claude, Cursor or any other assistant
 - **Hard rules in code** for allergens, diet, budget and confirmation, the same for both
-- **Extras:** talk to Genie and hear the answer, Hinglish, and ideas that fit the time of day
+- **Extras:** talk to Genie and hear the answer, Hinglish, ideas that fit the time of day, and new
+  dishes "because you ordered…"
 
 [Test token](#use-the-mcp-server) · [Eval results](#eval-results) · [Run it locally](#run-it-locally)
 
@@ -111,6 +112,12 @@ recognition built into the browser, so it needs Chrome, Edge or Safari.
 
 **Hinglish.** "Bhai kuch teekha mangwa do, 300 ke andar" works, and Genie answers in Hinglish. Code
 decides the language of each reply, because the model sometimes mixed them up.
+
+**Because you ordered…** After your first order, Genie suggests dishes you have not had that are close
+to ones you have: same cuisine and veg type, similar price and spice. Each one says why. "Something
+like my last order, but different" does the same in words. Code finds the match
+(`src/commerce/similar.ts`) from dishes that already fit your diet, allergies and budget; the model
+only presents it. "My usual" brings back the basket you order most.
 
 ## Eval results
 

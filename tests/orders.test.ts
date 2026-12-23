@@ -247,14 +247,15 @@ describe("large orders", () => {
 });
 
 describe("changes on the restaurant's side after the preview", () => {
-  // Temporary rows, so that other tests never see the dataset change.
+  // Temporary rows, in a city whose restaurants no test counts, so that tests
+  // running at the same time never see the dataset change.
   async function withTemporaryDish(run: (dishId: string, restaurantId: string) => Promise<void>) {
     const db = getDb();
     const restaurantId = `T${randomUUID()}`;
     const dishId = `T${randomUUID().slice(0, 18)}`;
     const [r001] = await db.select().from(restaurants).where(eq(restaurants.id, "R001"));
     const [d0001] = await db.select().from(dishes).where(eq(dishes.id, DOSA));
-    await db.insert(restaurants).values({ ...r001, id: restaurantId });
+    await db.insert(restaurants).values({ ...r001, id: restaurantId, city: "Mumbai" });
     await db.insert(dishes).values({ ...d0001, id: dishId, restaurantId, price: 1 });
     try {
       await run(dishId, restaurantId);
@@ -271,7 +272,7 @@ describe("changes on the restaurant's side after the preview", () => {
 
   it("refuses if the restaurant has closed", () =>
     withTemporaryDish(async (dishId, restaurantId) => {
-      const user = await makeUser();
+      const user = await makeUser({ city: "Mumbai" });
       await addToCart(user, { dishId });
       const { confirmationId } = await previewOrder(user);
       await getDb()
@@ -283,7 +284,7 @@ describe("changes on the restaurant's side after the preview", () => {
 
   it("refuses if a price has changed", () =>
     withTemporaryDish(async (dishId) => {
-      const user = await makeUser();
+      const user = await makeUser({ city: "Mumbai" });
       await addToCart(user, { dishId });
       const { confirmationId } = await previewOrder(user);
       await getDb().update(dishes).set({ price: 2 }).where(eq(dishes.id, dishId));

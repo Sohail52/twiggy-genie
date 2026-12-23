@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { viewCart } from "@/commerce/cart";
 import { usualOrders } from "@/commerce/orders";
+import { difference, similarToPastOrders } from "@/commerce/similar";
 import { CartPanel } from "@/components/cart-panel";
 import { Chat } from "@/components/chat";
 import { latestConversation } from "@/genie/store";
@@ -22,10 +23,11 @@ function suggestions(): string[] {
 
 export default async function GeniePage() {
   const userId = await requireUser();
-  const [conversation, cart, usual] = await Promise.all([
+  const [conversation, cart, usual, similar] = await Promise.all([
     latestConversation(userId),
     viewCart(userId),
     usualOrders(userId),
+    similarToPastOrders(userId),
   ]);
   const ideas = suggestions();
   const dishes = cart.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -40,6 +42,14 @@ export default async function GeniePage() {
         <Chat
           conversationId={conversation?.id ?? randomUUID()}
           initialMessages={conversation?.messages ?? []}
+          similar={similar.map((match) => ({
+            because: match.because.name,
+            name: match.dish.name,
+            restaurant: match.restaurant.name,
+            price: match.dish.price,
+            minutes: match.dish.etaMinutes,
+            difference: difference(match),
+          }))}
           suggestions={usual.length > 0 ? ["My usual", ...ideas] : ideas}
         />
       </div>
