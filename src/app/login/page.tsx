@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { AuthForm } from "@/components/auth-form";
+import { LoginForm } from "@/components/login-form";
 
 export default function LoginPage() {
   return (
     <div className="mx-auto max-w-sm">
       <h1 className="mb-4 text-2xl font-bold">Log in</h1>
-      <AuthForm />
+      <LoginForm />
       <p className="mt-4 text-muted">
         New here?{" "}
         <Link href="/signup" className="text-brand underline">

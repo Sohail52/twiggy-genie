@@ -3,24 +3,20 @@
 import { useRouter } from "next/navigation";
 import { callApi } from "@/lib/client";
 import { ErrorText } from "./error-text";
-import { ProfileFields, readProfileForm } from "./profile-fields";
 import { useAction } from "./use-action";
 
-/** Logs in, or signs up when it is given the list of areas to choose from. */
-export function AuthForm({ areas }: { areas?: Record<string, string[]> }) {
+export function LoginForm() {
   const router = useRouter();
   const { busy, error, run } = useAction();
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const login = { email: form.get("email"), password: form.get("password") };
     void run(async () => {
-      if (areas) {
-        await callApi("POST", "/api/auth/signup", { ...login, profile: readProfileForm(form) });
-      } else {
-        await callApi("POST", "/api/auth/login", login);
-      }
+      await callApi("POST", "/api/auth/login", {
+        email: form.get("email"),
+        password: form.get("password"),
+      });
       router.push("/");
       router.refresh();
     });
@@ -38,15 +34,13 @@ export function AuthForm({ areas }: { areas?: Record<string, string[]> }) {
           name="password"
           type="password"
           required
-          minLength={areas ? 8 : undefined}
-          autoComplete={areas ? "new-password" : "current-password"}
+          autoComplete="current-password"
           className="field"
         />
       </label>
-      {areas && <ProfileFields areas={areas} />}
       <ErrorText>{error}</ErrorText>
       <button disabled={busy} className="button w-full">
-        {areas ? "Create account" : "Log in"}
+        Log in
       </button>
     </form>
   );

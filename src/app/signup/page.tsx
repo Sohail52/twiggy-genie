@@ -1,14 +1,17 @@
+import Link from "next/link";
 import { areasByCity } from "@/commerce/locations";
-import { AuthForm } from "@/components/auth-form";
+import { SignupCards } from "@/components/signup-cards";
 
 export default function SignupPage() {
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="mb-1 text-2xl font-bold">Create your account</h1>
-      <p className="mb-4 text-muted">
-        We use your diet and allergens to block dishes you should not get.
+    <div className="mx-auto max-w-md">
+      <SignupCards areas={areasByCity()} />
+      <p className="mt-4 text-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="text-brand underline">
+          Log in
+        </Link>
       </p>
-      <AuthForm areas={areasByCity()} />
     </div>
   );
 }

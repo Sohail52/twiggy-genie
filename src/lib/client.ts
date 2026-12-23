@@ -1,4 +1,14 @@
-/** Calls our API from the browser and turns a refusal into a normal Error. */
+/** A refusal from our API, with the code that says which one. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Calls our API from the browser and turns a refusal into an ApiError. */
 export async function callApi<T = unknown>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
@@ -11,7 +21,10 @@ export async function callApi<T = unknown>(
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(data?.error?.message ?? "Something went wrong. Please try again.");
+    throw new ApiError(
+      data?.error?.message ?? "Something went wrong. Please try again.",
+      data?.error?.code,
+    );
   }
   return data as T;
 }
