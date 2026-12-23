@@ -47,6 +47,9 @@ const isDone = (part: GenieMessage["parts"][number]) =>
   part.type === "dynamic-tool" && part.state === "output-available";
 
 interface ConversationProps {
+  greeting: string;
+  /** The profile line under the message box. */
+  rules: React.ReactNode;
   conversationId: string;
   initialMessages: GenieMessage[];
   onBusy: (busy: boolean) => void;
@@ -73,32 +76,31 @@ export function Chat({ conversationId, initialMessages, history, ...rest }: Prop
   const open = (id: string) =>
     run(async () => show(id, await callApi<GenieMessage[]>("GET", `/api/chat/${id}`)));
 
-  return (
-    <section
-      aria-label="Chat with Genie"
-      className="flex h-[calc(100dvh-10.5rem)] min-h-112 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-xs max-md:h-[calc(100dvh-16rem)]"
+  const newChat = (className: string) => (
+    <button
+      onClick={() => show(crypto.randomUUID(), [])}
+      disabled={busy}
+      className={`button-quiet ${className}`}
     >
-      <div className="flex min-h-16 items-center gap-2 border-b border-line px-4 py-2">
-        <Lamp />
-        <h2 className="mr-auto text-xl leading-tight font-bold">Genie</h2>
+      <Icon name="plus" className="size-4" />
+      New chat
+    </button>
+  );
+
+  return (
+    <section aria-label="Chat with Genie" className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex justify-between gap-2 xl:hidden">
         <button
           onClick={() => setListOpen(!listOpen)}
           aria-expanded={listOpen}
-          className="button-quiet xl:hidden"
-        >
-          <Icon name="history" className="size-4 max-sm:hidden" />
-          History
-        </button>
-        <button
-          onClick={() => show(crypto.randomUUID(), [])}
-          disabled={busy}
           className="button-quiet"
         >
-          <Icon name="plus" className="size-4 max-sm:hidden" />
-          New chat
+          <Icon name="history" className="size-4" />
+          History
         </button>
+        {newChat("")}
       </div>
-      <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 gap-8">
         <ChatHistory
           chats={history}
           openId={chat.id}
@@ -106,7 +108,9 @@ export function Chat({ conversationId, initialMessages, history, ...rest }: Prop
           error={error}
           onOpen={open}
           className={listOpen ? "max-xl:absolute max-xl:inset-0 max-xl:z-10" : "max-xl:hidden"}
-        />
+        >
+          {newChat("mb-5 w-full max-xl:hidden")}
+        </ChatHistory>
         <Conversation
           key={chat.id}
           conversationId={chat.id}
@@ -122,14 +126,14 @@ export function Chat({ conversationId, initialMessages, history, ...rest }: Prop
 function Conversation({
   conversationId,
   initialMessages,
+  greeting,
+  rules,
   suggestions,
   similar,
   onBusy,
 }: ConversationProps) {
   const router = useRouter();
   const [text, setText] = useState("");
-  // Ideas are for arriving. Once the user has said something, they are in the way.
-  const [arrived, setArrived] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const spoken = useRef(false);
@@ -145,6 +149,8 @@ function Conversation({
     },
   });
   const busy = status === "submitted" || status === "streaming";
+  // A new chat has the message box in the middle. The first message sends it to the bottom.
+  const empty = messages.length === 0;
   useEffect(() => onBusy(busy), [busy, onBusy]);
 
   // Every finished tool call may have changed the cart, so load it again.
@@ -171,7 +177,6 @@ function Conversation({
   function send(message: string, bySpeech = false) {
     if (busy || !message.trim()) return;
     spoken.current = bySpeech;
-    setArrived(false);
     clearError();
     atEnd.current = true;
     void sendMessage({ text: message.trim() });
@@ -182,8 +187,6 @@ function Conversation({
     if (final) send(heard, true);
     else setText(heard);
   });
-
-  const orderWaiting = messages.at(-1)?.parts.some((part) => part.type === "data-preview");
 
   // One live tracker for each order: the newest mention wins.
   const trackerAt = new Map<string, string>();
@@ -228,7 +231,18 @@ function Conversation({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
+    <div
+      className={`flex min-w-0 flex-1 flex-col ${empty ? "justify-center-safe gap-5 overflow-y-auto" : "gap-4"}`}
+    >
+      {empty ? (
+        <div className="text-center">
+          <Lamp className="mx-auto size-12" />
+          <h1 className="mt-3 text-4xl leading-tight font-bold">{greeting}</h1>
+          <p className="text-lg text-muted">What do you feel like eating?</p>
+        </div>
+      ) : (
+        <h1 className="sr-only">Genie</h1>
+      )}
       <div
         ref={log}
         role="log"
@@ -238,29 +252,9 @@ function Conversation({
           if (box.scrollHeight - box.scrollTop - box.clientHeight < 40) atEnd.current = true;
           lastTop.current = box.scrollTop;
         }}
-        className="flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+        className={empty ? "" : "flex-1 overflow-y-auto pr-2"}
       >
-        <div className="space-y-4">
-          {messages.length === 0 && (
-            <div className="rounded-2xl bg-brand-soft p-5">
-              <h3 className="text-2xl leading-tight font-bold">What do you feel like eating?</h3>
-              <p className="mt-1 mb-4 max-w-lg">
-                Tell me in your own words. I check your diet and allergies, fill the cart, and order
-                only after you say yes.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {suggestions.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    onClick={() => send(suggestion)}
-                    className="button-quiet text-left"
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+        <div className="mx-auto max-w-3xl space-y-5">
           {messages.map((message) =>
             message.role === "user" ? (
               <div
@@ -275,12 +269,6 @@ function Conversation({
               </div>
             ),
           )}
-          {arrived && !orderWaiting && similar.length > 0 && (
-            <SimilarDishes
-              dishes={similar}
-              onPick={({ name, restaurant }) => send(`Order the ${name} from ${restaurant}`)}
-            />
-          )}
           {status === "submitted" && <p className="text-muted">Thinking…</p>}
           <ErrorText>{error ? errorText(error) : voice.problem}</ErrorText>
         </div>
@@ -290,7 +278,7 @@ function Conversation({
           event.preventDefault();
           send(text);
         }}
-        className="flex items-center gap-2 border-t border-line p-3"
+        className="mx-auto flex w-full max-w-3xl items-center gap-2 rounded-2xl border border-line bg-card p-2 shadow-sm has-[input:focus-visible]:border-brand"
       >
         <label className="grow">
           <span className="sr-only">Message to Genie</span>
@@ -301,7 +289,7 @@ function Conversation({
             maxLength={1000}
             autoComplete="off"
             placeholder="Something spicy under ₹300"
-            className="field mt-0"
+            className="min-h-11 w-full px-3 outline-none"
           />
         </label>
         {voice.supported && (
@@ -310,17 +298,44 @@ function Conversation({
             onClick={voice.toggle}
             disabled={busy}
             aria-pressed={voice.listening}
-            className={voice.listening ? "button" : "button-quiet"}
+            className={voice.listening ? "button" : "button-quiet border-transparent"}
           >
             <Icon name="mic" />
-            <span className="max-sm:sr-only">{voice.listening ? "Listening…" : "Speak"}</span>
+            <span className={voice.listening ? "" : "sr-only"}>
+              {voice.listening ? "Listening…" : "Speak"}
+            </span>
           </button>
         )}
-        <button disabled={busy || !text.trim()} className="button">
+        <button disabled={busy || !text.trim()} className="button px-3">
           <Icon name="send" />
-          <span className="max-sm:sr-only">Send</span>
+          <span className="sr-only">Send</span>
         </button>
       </form>
+      {empty && (
+        <div className="mx-auto w-full max-w-3xl">
+          <ul aria-label="Ideas" className="mb-4 flex flex-wrap justify-center gap-2">
+            {suggestions.map((suggestion) => (
+              <li key={suggestion}>
+                <button
+                  onClick={() => send(suggestion)}
+                  className="chip min-h-10 cursor-pointer hover:border-brand hover:text-brand"
+                >
+                  {suggestion}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {rules}
+          {similar.length > 0 && (
+            <div className="mt-8">
+              <SimilarDishes
+                dishes={similar}
+                onPick={({ name, restaurant }) => send(`Order the ${name} from ${restaurant}`)}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

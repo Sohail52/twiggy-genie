@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getProfile } from "@/commerce/accounts";
 import { viewCart } from "@/commerce/cart";
 import { usualOrders } from "@/commerce/orders";
-import { difference, similarToPastOrders } from "@/commerce/similar";
+import { plainName, similarToPastOrders } from "@/commerce/similar";
 import { CartPanel } from "@/components/cart-panel";
 import { Chat } from "@/components/chat";
 import { Icon } from "@/components/icons";
@@ -49,19 +49,16 @@ async function Genie({ userId, loggedInAt }: { userId: string; loggedInAt: Date 
   const hour = hourInIndia();
   const ideas = suggestions(hour);
   const dishes = cart.items.reduce((sum, item) => sum + item.quantity, 0);
+  // An empty cart has nothing to say, so the chat gets its room.
+  const showCart = dishes > 0 || cart.extraAllergens.length > 0 || cart.maxTotal !== null;
   return (
-    <div className="grid gap-x-6 gap-y-4 lg:grid-cols-[1fr_20rem]">
-      <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
-        <h1 className="text-3xl leading-tight font-bold">
-          {greeting(hour)}, {profile.name.trim().split(/\s+/)[0]}
-        </h1>
-        <ProfileSummary profile={profile} />
-      </div>
-      <div className="min-w-0">
+    <div className={`grid gap-8 ${showCart ? "lg:grid-cols-[1fr_20rem]" : ""}`}>
+      {/* As tall as the screen, less the header and, on a phone, the menu at the bottom. */}
+      <div className="flex h-[calc(100dvh-7rem)] min-h-112 min-w-0 flex-col gap-3 max-md:h-[calc(100dvh-11rem)]">
         {dishes > 0 && (
           <a
             href="#cart"
-            className="mb-3 flex items-center gap-2 rounded-xl bg-plum px-4 py-3 font-medium text-white lg:hidden"
+            className="flex items-center gap-2 rounded-xl bg-plum px-4 py-3 font-medium text-white lg:hidden"
           >
             <Icon name="cart" />
             {dishes} {dishes === 1 ? "dish" : "dishes"} in your cart
@@ -72,20 +69,24 @@ async function Genie({ userId, loggedInAt }: { userId: string; loggedInAt: Date 
           conversationId={conversation?.id ?? randomUUID()}
           initialMessages={conversation?.messages ?? []}
           history={history}
+          greeting={`${greeting(hour)}, ${profile.name.trim().split(/\s+/)[0]}`}
+          rules={<ProfileSummary profile={profile} />}
           similar={similar.map((match) => ({
-            because: match.because.name,
+            because: plainName(match.because.name),
             name: match.dish.name,
+            shortName: plainName(match.dish.name),
             restaurant: match.restaurant.name,
             price: match.dish.price,
             minutes: match.dish.etaMinutes,
-            difference: difference(match),
           }))}
           suggestions={usual.length > 0 ? ["My usual", ...ideas] : ideas}
         />
       </div>
-      <div id="cart">
-        <CartPanel cart={cart} />
-      </div>
+      {showCart && (
+        <div id="cart">
+          <CartPanel cart={cart} />
+        </div>
+      )}
     </div>
   );
 }

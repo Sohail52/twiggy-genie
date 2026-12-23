@@ -17,11 +17,13 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const userId = await currentUserId();
+  // The homepage reads best narrow. Genie, the cart and the menus use the room there is.
+  const width = userId ? "max-w-384 sm:px-6" : "max-w-6xl";
   return (
     <html lang="en" className={`${geistSans.variable} ${baloo.variable}`}>
       <body className={userId ? "max-md:pb-16" : undefined}>
         <header className="border-b border-line bg-card">
-          <nav className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
+          <nav className={`mx-auto flex h-16 items-center gap-2 px-4 ${width}`}>
             <Link
               href="/"
               className="mr-auto flex items-center gap-2 font-display text-2xl font-bold text-brand"
@@ -47,7 +49,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </nav>
         </header>
         {/* The homepage has bands of colour that reach the edges of the screen. */}
-        <main className="mx-auto max-w-6xl px-4 py-6 has-[.landing]:max-w-none has-[.landing]:p-0">
+        <main className={`mx-auto px-4 py-6 has-[.landing]:max-w-none has-[.landing]:p-0 ${width}`}>
           {children}
         </main>
       </body>

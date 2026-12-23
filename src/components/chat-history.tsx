@@ -10,16 +10,18 @@ interface Props {
   error: string | null;
   onOpen: (id: string) => void;
   className: string;
+  children: React.ReactNode;
 }
 
 /** The user's chats, newest first. Picking one opens it in place, ready to continue. */
-export function ChatHistory({ chats, openId, busy, error, onOpen, className }: Props) {
+export function ChatHistory({ chats, openId, busy, error, onOpen, className, children }: Props) {
   return (
     <nav
       aria-label="Your chats"
-      className={`overflow-y-auto border-line bg-paper p-3 xl:w-56 xl:shrink-0 xl:border-r ${className}`}
+      className={`overflow-y-auto border-line bg-paper xl:w-60 xl:shrink-0 xl:border-r xl:pr-5 ${className}`}
     >
-      <h3 className="px-3 pb-1 text-lg font-bold">Your chats</h3>
+      {children}
+      <h2 className="px-3 pb-1 text-lg font-bold">Your chats</h2>
       <ErrorText>{error}</ErrorText>
       {chats.length === 0 && (
         <p className="px-3 text-sm text-muted">Your chats with Genie will be listed here.</p>
